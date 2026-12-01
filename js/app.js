@@ -8,7 +8,7 @@ let sidebarV1 = null, sidebarV2 = null;
 let launcherV1 = null, launcherV2 = null;
 let bottomV1 = null, bottomV2 = null;
 let activeLauncherInst = { instId: 'c-v1', stageKey: 'v1' };
-const shaders = { weather: [], hero: [], wave: [], mist: [], sbPwr: [], sbWave: [] };
+const shaders = { weather: [], hero: [], wave: [], mist: [], lnMist: [], sbPwr: [], sbWave: [] };
 
 function getTimeString() {
   if (state.timeMode !== 'live') return state.timeMode;
@@ -114,6 +114,9 @@ function syncUI() {
   if (recPill) recPill.classList.toggle('paused', !state.recRunning);
 
   document.body.classList.toggle('night-light-on', state.sb.nightLight);
+  document.querySelectorAll('#ctrl-ln-variant .ctrl-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === state.launcher.variant);
+  });
   syncSidebar();
   syncShaders();
 
@@ -169,6 +172,7 @@ function bindCtrlGroup(id, key, onChange) {
     if (key === 'cell') state.cell = Number(v);
     else if (key === 'reducedMotion') state.reducedMotion = (v === 'still');
     else if (key === 'sbVariant') state.sb.variant = v;
+    else if (key === 'lnVariant') state.launcher.variant = v;
     else state[key] = v;
     if (onChange) onChange(v);
     syncUI();
@@ -222,6 +226,48 @@ function mountApp() {
     requestAnimationFrame(paintSliders);
   }
 
+  const LAUNCHER_EL_MAP = { 'c-v1': l1, 'b-v1': b1, 'c-v2': l2, 'b-v2': b2 };
+
+  function mountLauncherMist() {
+    ['v1', 'v2'].forEach(k => {
+      const mc = document.getElementById(`ln-mist-c-${k}`);
+      const mb = document.getElementById(`ln-mist-b-${k}`);
+      if (mc) shaders.lnMist.push(new DitherShader(mc, { field: SHELL_MIST_FIELD, stillTime: 3.0, cell: 2 }));
+      if (mb) shaders.lnMist.push(new DitherShader(mb, { field: SHELL_MIST_FIELD, stillTime: 3.0, cell: 2 }));
+    });
+  }
+
+  function rebuildLaunchers(focusInstId = null) {
+    shaders.lnMist.forEach(s => s.destroy());
+    shaders.lnMist.length = 0;
+    LAUNCHER_INSTANCES.forEach(({ instId, stageKey, mode }) => {
+      const el = LAUNCHER_EL_MAP[instId];
+      if (!el) return;
+      el.innerHTML = buildLauncherMarkup(instId, mode);
+      mountPixelIcons(el);
+      renderLauncher(instId, stageKey);
+    });
+    mountLauncherMist();
+    launcherV1?.refresh?.();
+    launcherV2?.refresh?.();
+    bottomV1?.refresh?.();
+    bottomV2?.refresh?.();
+    document.querySelectorAll('#ctrl-ln-variant .ctrl-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === state.launcher.variant);
+    });
+    syncShaders();
+    if (focusInstId) {
+      requestAnimationFrame(() => {
+        const inp = document.getElementById(`ln-search-${focusInstId}`);
+        if (inp) {
+          inp.focus({ preventScroll: true });
+          const len = inp.value.length;
+          inp.setSelectionRange?.(len, len);
+        }
+      });
+    }
+  }
+
   d1.innerHTML = buildDrawerMarkup('v1');
   d2.innerHTML = buildDrawerMarkup('v2');
   sb1.innerHTML = buildSidebarMarkup('v1');
@@ -240,9 +286,8 @@ function mountApp() {
     shaders.weather.push(new DitherShader(document.getElementById(`weather-gl-${k}`), { field: WEATHER_SEASONS_FIELD, uniforms: { scene: state.seasonIdx }, stillTime: 6.4, cell: state.cell }));
     shaders.wave.push(new DitherShader(document.getElementById(`wave-gl-${k}`), { field: AUDIO_WAVE_FIELD, uniforms: { playing: 1 }, stillTime: 2.1, cell: 2 }));
     shaders.mist.push(new DitherShader(document.getElementById(`mist-${k}`), { field: SHELL_MIST_FIELD, stillTime: 3.0, cell: 2 }));
-    shaders.mist.push(new DitherShader(document.getElementById(`ln-mist-c-${k}`), { field: SHELL_MIST_FIELD, stillTime: 3.0, cell: 2 }));
-    shaders.mist.push(new DitherShader(document.getElementById(`ln-mist-b-${k}`), { field: SHELL_MIST_FIELD, stillTime: 3.0, cell: 2 }));
   });
+  mountLauncherMist();
   mountSidebarDynamic(sb1, 'v1');
   mountSidebarDynamic(sb2, 'v2');
 
@@ -376,28 +421,19 @@ function mountApp() {
   });
 
   // Shared Interactive Wiring for all 4 Launcher Surfaces (Center + Bottom across v1 & v2)
-  const LAUNCHER_EL_MAP = { 'c-v1': l1, 'b-v1': b1, 'c-v2': l2, 'b-v2': b2 };
   LAUNCHER_INSTANCES.forEach(({ instId, stageKey }) => {
     const el = LAUNCHER_EL_MAP[instId];
     renderLauncher(instId, stageKey);
-    const searchInp = document.getElementById(`ln-search-${instId}`);
-    const clearBtn = document.getElementById(`ln-clear-${instId}`);
 
-    searchInp.addEventListener('input', e => {
+    el.addEventListener('input', e => {
+      if (!e.target.classList.contains('ln-search')) return;
       state.launcher[stageKey].query = e.target.value;
       state.launcher[stageKey].selectedIdx = 0;
       syncStageLaunchers(stageKey);
     });
 
-    clearBtn.addEventListener('click', () => {
-      state.launcher[stageKey].query = '';
-      state.launcher[stageKey].selectedIdx = 0;
-      syncStageLaunchers(stageKey);
-      searchInp.focus({ preventScroll: true });
-    });
-
     el.addEventListener('pointermove', e => {
-      const tile = e.target.closest('.ln-app');
+      const tile = e.target.closest('.ln-item');
       if (!tile) return;
       const idx = Number(tile.dataset.idx);
       if (idx !== state.launcher[stageKey].selectedIdx) {
@@ -407,6 +443,23 @@ function mountApp() {
     });
 
     el.addEventListener('click', e => {
+      if (e.target.closest('.ln-clear')) {
+        state.launcher[stageKey].query = '';
+        state.launcher[stageKey].selectedIdx = 0;
+        syncStageLaunchers(stageKey);
+        document.getElementById(`ln-search-${instId}`)?.focus({ preventScroll: true });
+        return;
+      }
+      const varBtn = e.target.closest('[data-ln-var]');
+      if (varBtn) {
+        const nextVar = varBtn.dataset.lnVar;
+        if (nextVar && nextVar !== state.launcher.variant) {
+          state.launcher.variant = nextVar;
+          rebuildLaunchers(instId);
+          showStageToast(stageKey, `Launcher view: ${nextVar}`);
+        }
+        return;
+      }
       const catBtn = e.target.closest('.ln-cat');
       if (catBtn) {
         state.launcher[stageKey].cat = catBtn.dataset.cat;
@@ -414,7 +467,7 @@ function mountApp() {
         syncStageLaunchers(stageKey);
         return;
       }
-      const tile = e.target.closest('.ln-app');
+      const tile = e.target.closest('.ln-item');
       if (tile) {
         launchApp(stageKey, tile.dataset.appId, e.shiftKey);
         return;
@@ -455,12 +508,13 @@ function mountApp() {
     el.addEventListener('keydown', e => {
       const lst = state.launcher[stageKey];
       const apps = getFilteredApps(stageKey);
+      const isGrid = state.launcher.variant === 'grid';
       const gridEl = document.getElementById(`ln-grid-${instId}`);
-      const cols = gridEl ? Math.max(1, getComputedStyle(gridEl).gridTemplateColumns.split(' ').length) : 6;
-      if (e.key === 'ArrowRight') {
+      const cols = isGrid && gridEl ? Math.max(1, getComputedStyle(gridEl).gridTemplateColumns.split(' ').length) : 1;
+      if (e.key === 'ArrowRight' && isGrid) {
         e.preventDefault();
         if (apps.length) { lst.selectedIdx = (lst.selectedIdx + 1) % apps.length; syncLauncherSelection(instId, stageKey, true); }
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === 'ArrowLeft' && isGrid) {
         e.preventDefault();
         if (apps.length) { lst.selectedIdx = (lst.selectedIdx - 1 + apps.length) % apps.length; syncLauncherSelection(instId, stageKey, true); }
       } else if (e.key === 'ArrowDown') {
@@ -471,12 +525,11 @@ function mountApp() {
         if (apps.length) { lst.selectedIdx = Math.max(0, lst.selectedIdx - cols); syncLauncherSelection(instId, stageKey, true); }
       } else if (e.key === 'Tab') {
         e.preventDefault();
-        const runCount = Object.values(lst.running).filter(Boolean).length;
-        const catIds = [...LAUNCHER_CATS.map(c => c.id), ...(runCount ? ['running'] : [])];
-        const nextIdx = (catIds.indexOf(lst.cat) + (e.shiftKey ? -1 : 1) + catIds.length) % catIds.length;
-        lst.cat = catIds[nextIdx];
-        lst.selectedIdx = 0;
-        syncStageLaunchers(stageKey);
+        const curIdx = LN_VARIANTS.indexOf(state.launcher.variant);
+        const nextVar = LN_VARIANTS[(curIdx + (e.shiftKey ? -1 : 1) + LN_VARIANTS.length) % LN_VARIANTS.length];
+        state.launcher.variant = nextVar;
+        rebuildLaunchers(instId);
+        showStageToast(stageKey, `Launcher view: ${nextVar}`);
       } else if (e.key === 'Enter') {
         e.preventDefault();
         const app = apps[lst.selectedIdx];
@@ -693,6 +746,7 @@ function mountApp() {
   bindCtrlGroup('ctrl-time', 'timeMode');
   bindCtrlGroup('ctrl-motion', 'reducedMotion');
   bindCtrlGroup('ctrl-sb-variant', 'sbVariant', () => rebuildSidebars());
+  bindCtrlGroup('ctrl-ln-variant', 'lnVariant', () => rebuildLaunchers());
 
   // Export Modal Wiring (iframe-safe copy via execCommand)
   const modal = document.getElementById('export-modal');
@@ -766,6 +820,7 @@ function syncShaders() {
   shaders.sbPwr.forEach(s => s.set({ matrix: state.matrix, cell: Math.max(2, state.cell), palette: ['transparent', [...pal.glInk, 0.95]], uniforms: { playing: pwrPlay }, speed: pwrSpeed }));
   shaders.sbWave.forEach(s => s.set({ matrix: state.matrix, cell: Math.max(2, state.cell), palette: ['transparent', [...pal.glInk, 1]], uniforms: { playing: state.mediaPlaying ? 1 : 0 } }));
   shaders.mist.forEach(s => s.set({ matrix: 'blue-noise', cell: Math.max(2, state.cell), palette: ['transparent', [...pal.glInk, 1]] }));
+  shaders.lnMist.forEach(s => s.set({ matrix: 'blue-noise', cell: Math.max(2, state.cell), palette: ['transparent', [...pal.glInk, 1]] }));
 }
 
 // Live Recording Timer & Clock Refresh

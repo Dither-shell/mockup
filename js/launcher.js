@@ -7,7 +7,7 @@
 function getFilteredApps(key) {
   const lst = state.launcher[key];
   const q = lst.query.trim().toLowerCase();
-  const cat = lst.cat;
+  const cat = state.launcher.variant === 'simple' ? 'all' : lst.cat;
   let list = PIXORA_APPS.filter(app => {
     if (cat === 'running') {
       if (!lst.running[app.id]) return false;
@@ -36,21 +36,87 @@ const LAUNCHER_INSTANCES = [
   { instId: 'b-v2', stageKey: 'v2', mode: 'bottom' }
 ];
 
+const LN_VARIANTS = ['simple', 'grid', 'split'];
+const LN_BOTTOM_DIMS = {
+  simple: { w: 420, h: 434 },
+  grid:   { w: 700, h: 520 },
+  split:  { w: 660, h: 452 }
+};
+
+function buildLauncherViewPills() {
+  const cur = state.launcher.variant;
+  const labels = { simple: 'Simple', grid: 'Grid', split: 'Split' };
+  return `
+    <div class="ln-view-pills" role="tablist" aria-label="Launcher layout">
+      ${LN_VARIANTS.map(v => `<button class="ln-view-pill${cur === v ? ' active' : ''}" data-ln-var="${v}" role="tab" aria-selected="${cur === v}">${labels[v]}</button>`).join('')}
+    </div>
+  `;
+}
+
 function buildLauncherMarkup(instId, mode = 'center') {
+  const variant = state.launcher.variant || 'simple';
+  const bezel = mode === 'center' ? '<div class="ln-bezel-line" aria-hidden="true"></div>' : '';
+
+  if (variant === 'simple') {
+    return `
+      <div class="ln-mist gl-host" id="ln-mist-${instId}"></div>
+      ${bezel}
+      <div class="ln-body is-simple" data-ln-var="simple">
+        <div class="ln-list" id="ln-grid-${instId}" role="listbox" aria-label="Applications"></div>
+        <div class="ln-search-pill">
+          <span class="ln-scallop-search" data-ln-scallop>
+            <span class="px-slot" data-px="search" data-size="12"></span>
+          </span>
+          <input type="text" class="ln-search" id="ln-search-${instId}" placeholder="Search..." aria-label="Search applications" autocomplete="off" spellcheck="false" />
+          <button class="ln-clear" id="ln-clear-${instId}" title="Clear search" aria-label="Clear search">
+            <span class="px-slot" data-px="close" data-size="10"></span>
+          </button>
+        </div>
+        <div class="ln-hints">
+          <span class="ln-hints-keys">
+            <span class="ln-hint-item"><kbd class="ln-keycap">↑↓</kbd> Navigate</span>
+            <span class="ln-hint-item"><kbd class="ln-keycap">Enter</kbd> Open</span>
+            <span class="ln-hint-item"><kbd class="ln-keycap">Tab</kbd> Switch View</span>
+          </span>
+          ${buildLauncherViewPills()}
+        </div>
+      </div>
+    `;
+  }
+
+  const head = `
+    <div class="ln-head">
+      <span class="ln-search-ico px-slot" data-px="search" data-size="13"></span>
+      <input type="text" class="ln-search" id="ln-search-${instId}" placeholder="Search Linux apps, binaries, or commands…" aria-label="Search applications" autocomplete="off" spellcheck="false" />
+      <button class="ln-clear" id="ln-clear-${instId}" title="Clear search" aria-label="Clear search">
+        <span class="px-slot" data-px="close" data-size="10"></span>
+      </button>
+      <span class="ln-count" id="ln-count-${instId}">24 apps</span>
+      ${buildLauncherViewPills()}
+      <span class="ln-kbd">ESC</span>
+    </div>
+    <div class="ln-cats" id="ln-cats-${instId}"></div>
+  `;
+
+  if (variant === 'split') {
+    return `
+      <div class="ln-mist gl-host" id="ln-mist-${instId}"></div>
+      ${bezel}
+      <div class="ln-body" data-ln-var="split">
+        ${head}
+        <div class="ln-split">
+          <div class="ln-list" id="ln-grid-${instId}" role="listbox" aria-label="Applications"></div>
+          <div class="ln-preview-card" id="ln-foot-${instId}"></div>
+        </div>
+      </div>
+    `;
+  }
+
   return `
     <div class="ln-mist gl-host" id="ln-mist-${instId}"></div>
-    ${mode === 'center' ? '<div class="ln-bezel-line" aria-hidden="true"></div>' : ''}
-    <div class="ln-body">
-      <div class="ln-head">
-        <span class="ln-search-ico px-slot" data-px="search" data-size="13"></span>
-        <input type="text" class="ln-search" id="ln-search-${instId}" placeholder="Search Linux apps, binaries, or commands…" aria-label="Search applications" autocomplete="off" spellcheck="false" />
-        <button class="ln-clear" id="ln-clear-${instId}" title="Clear search" aria-label="Clear search">
-          <span class="px-slot" data-px="close" data-size="10"></span>
-        </button>
-        <span class="ln-count" id="ln-count-${instId}">24 apps</span>
-        <span class="ln-kbd">ESC</span>
-      </div>
-      <div class="ln-cats" id="ln-cats-${instId}"></div>
+    ${bezel}
+    <div class="ln-body" data-ln-var="grid">
+      ${head}
       <div class="ln-grid" id="ln-grid-${instId}" role="listbox" aria-label="Applications"></div>
       <div class="ln-foot" id="ln-foot-${instId}"></div>
     </div>
@@ -75,9 +141,11 @@ function renderLauncherCats(instId, stageKey) {
 
 function renderLauncherFooter(instId, stageKey, apps) {
   const lst = state.launcher[stageKey];
+  const variant = state.launcher.variant || 'simple';
   const foot = document.getElementById(`ln-foot-${instId}`);
-  if (!foot) return;
+  if (!foot || variant === 'simple') return;
   const app = apps[lst.selectedIdx] || apps[0];
+
   if (!app) {
     foot.innerHTML = `
       <div class="ln-insp">
@@ -87,41 +155,77 @@ function renderLauncherFooter(instId, stageKey, apps) {
         </div>
       </div>
       <div class="ln-actions">
-        <span class="ln-kbd">↑↓←→ move · ↵ launch</span>
+        <span class="ln-kbd">↑↓ move · ↵ launch</span>
       </div>
     `;
     return;
   }
+
   const isRun = !!lst.running[app.id];
   const isPin = !!state.launcher.pinned[app.id];
-  foot.innerHTML = `
-    <div class="ln-insp">
-      <img class="ln-insp-ico" src="${app.icon}" alt="" />
-      <div class="ln-insp-text">
-        <div class="ln-insp-title">
-          <span>${app.name}</span>
-          <span class="ln-insp-cmd" data-copy-cmd="${app.cmd}" title="Click to copy command">$ ${app.cmd}</span>
+
+  if (variant === 'split') {
+    const tags = app.tags.split(' ').slice(0, 4).map(t => `<span class="ln-preview-tag">${t}</span>`).join('');
+    foot.innerHTML = `
+      <div class="ln-preview-hero">
+        <div class="ln-preview-badge" data-ln-preview-badge>
+          <img src="${app.icon}" alt="" />
         </div>
-        <span class="ln-insp-desc">${app.desc}</span>
+        <div>
+          <div class="ln-preview-title">${app.name}</div>
+          <div class="ln-preview-desc">${app.desc}</div>
+        </div>
+        <div class="ln-preview-meta">
+          <span class="ln-insp-cmd" data-copy-cmd="${app.cmd}" title="Click to copy command">$ ${app.cmd}</span>
+          <span class="ln-preview-tag">${app.cat}</span>
+          ${tags}
+        </div>
       </div>
-    </div>
-    <div class="ln-actions">
-      <button class="ln-btn fx${isPin ? ' is-on' : ''}" data-ln-act="pin" data-app="${app.id}" title="Pin to top & bottom dock">
-        <span class="px-slot" data-px="pin" data-size="11"></span>
-        <span>${isPin ? 'Pinned' : 'Pin'}</span>
-      </button>
-      ${isRun ? `<button class="ln-btn is-danger fx" data-ln-act="stop" data-app="${app.id}" title="Stop running process"><span>Stop</span></button>` : ''}
-      <button class="ln-btn-primary fx" data-ln-act="launch" data-app="${app.id}">
-        <span>Launch ↵</span>
-      </button>
-    </div>
-  `;
+      <div class="ln-preview-foot">
+        <button class="ln-btn fx${isPin ? ' is-on' : ''}" data-ln-act="pin" data-app="${app.id}" title="Pin to top & bottom dock">
+          <span class="px-slot" data-px="pin" data-size="11"></span>
+          <span>${isPin ? 'Pinned' : 'Pin'}</span>
+        </button>
+        <div class="ln-actions">
+          ${isRun ? `<button class="ln-btn is-danger fx" data-ln-act="stop" data-app="${app.id}" title="Stop running process"><span>Stop</span></button>` : ''}
+          <button class="ln-btn-primary fx" data-ln-act="launch" data-app="${app.id}">
+            <span>Launch ↵</span>
+          </button>
+        </div>
+      </div>
+    `;
+    renderScallopBadge(foot.querySelector('[data-ln-preview-badge]'), { size: 52, lobes: 10, ratio: 1, bg: '#151722' });
+  } else {
+    foot.innerHTML = `
+      <div class="ln-insp">
+        <img class="ln-insp-ico" src="${app.icon}" alt="" />
+        <div class="ln-insp-text">
+          <div class="ln-insp-title">
+            <span>${app.name}</span>
+            <span class="ln-insp-cmd" data-copy-cmd="${app.cmd}" title="Click to copy command">$ ${app.cmd}</span>
+          </div>
+          <span class="ln-insp-desc">${app.desc}</span>
+        </div>
+      </div>
+      <div class="ln-actions">
+        <button class="ln-btn fx${isPin ? ' is-on' : ''}" data-ln-act="pin" data-app="${app.id}" title="Pin to top & bottom dock">
+          <span class="px-slot" data-px="pin" data-size="11"></span>
+          <span>${isPin ? 'Pinned' : 'Pin'}</span>
+        </button>
+        ${isRun ? `<button class="ln-btn is-danger fx" data-ln-act="stop" data-app="${app.id}" title="Stop running process"><span>Stop</span></button>` : ''}
+        <button class="ln-btn-primary fx" data-ln-act="launch" data-app="${app.id}">
+          <span>Launch ↵</span>
+        </button>
+      </div>
+    `;
+  }
   mountPixelIcons(foot);
   mountFx(foot, '.fx', { strength: 0.5 });
 }
 
 function renderLauncher(instId, stageKey) {
   const lst = state.launcher[stageKey];
+  const variant = state.launcher.variant || 'simple';
   const apps = getFilteredApps(stageKey);
   if (lst.selectedIdx >= apps.length) lst.selectedIdx = Math.max(0, apps.length - 1);
 
@@ -131,11 +235,19 @@ function renderLauncher(instId, stageKey) {
   const gridEl = document.getElementById(`ln-grid-${instId}`);
   if (!gridEl) return;
 
+  const shellEl = gridEl.closest('.launcher-shell, .bot-shell');
+  if (shellEl) shellEl.dataset.lnVar = variant;
+
   if (searchEl && searchEl.value !== lst.query) searchEl.value = lst.query;
   if (clearEl) clearEl.classList.toggle('show', lst.query.length > 0);
   if (countEl) countEl.textContent = `${apps.length} ${apps.length === 1 ? 'app' : 'apps'}`;
 
-  renderLauncherCats(instId, stageKey);
+  if (variant === 'simple') {
+    const sc = gridEl.parentElement?.querySelector('[data-ln-scallop]');
+    if (sc) renderScallopBadge(sc, { size: 28, lobes: 8, ratio: 1, bg: '#181a26' });
+  } else {
+    renderLauncherCats(instId, stageKey);
+  }
 
   if (apps.length === 0) {
     gridEl.innerHTML = `
@@ -147,14 +259,14 @@ function renderLauncher(instId, stageKey) {
     `;
     mountPixelIcons(gridEl);
     mountFx(gridEl, '.fx', { strength: 0.45 });
-  } else {
+  } else if (variant === 'grid') {
     const floorTile = ditherRamp({ edge: 'bottom', length: 6, from: 0.85, to: 0, matrix: state.matrix });
     gridEl.innerHTML = apps.map((app, i) => {
       const sel = i === lst.selectedIdx;
       const run = !!lst.running[app.id];
       const pin = !!state.launcher.pinned[app.id];
       return `
-        <button class="ln-app${sel ? ' is-selected' : ''}${run ? ' is-running' : ''}${pin ? ' is-pinned' : ''}"
+        <button class="ln-app ln-item${sel ? ' is-selected' : ''}${run ? ' is-running' : ''}${pin ? ' is-pinned' : ''}"
                 data-idx="${i}" data-app-id="${app.id}" role="option" aria-selected="${sel}">
           <span class="ln-app-floor"></span>
           <span class="ln-pin-mark" title="Pinned"></span>
@@ -167,6 +279,30 @@ function renderLauncher(instId, stageKey) {
     }).join('');
     gridEl.querySelectorAll('.ln-app-floor').forEach(el => applyTile(el, floorTile, Math.max(2, state.cell)));
     mountFx(gridEl, '.ln-app', { strength: 0.5 });
+  } else {
+    const rowTile = ditherRamp({ edge: 'right', length: 24, extent: 64, from: 0.8, to: 0.1, matrix: state.matrix });
+    const isSplit = variant === 'split';
+    gridEl.innerHTML = apps.map((app, i) => {
+      const sel = i === lst.selectedIdx;
+      const run = !!lst.running[app.id];
+      return `
+        <button class="ln-row ln-item${sel ? ' is-selected' : ''}${run ? ' is-running' : ''}"
+                data-idx="${i}" data-app-id="${app.id}" role="option" aria-selected="${sel}">
+          <span class="ln-row-floor"></span>
+          <img class="ln-row-ico" src="${app.icon}" alt="${app.name}" />
+          <span class="ln-row-text">
+            <span class="ln-row-name">${app.name}</span>
+            ${isSplit ? '' : `<span class="ln-row-sub">${app.desc}</span>`}
+          </span>
+          <span class="ln-row-meta">
+            <span class="ln-row-cmd">${app.cmd}</span>
+            <span class="ln-row-dot" title="Running"></span>
+          </span>
+        </button>
+      `;
+    }).join('');
+    gridEl.querySelectorAll('.ln-row-floor').forEach(el => applyTile(el, rowTile, Math.max(2, state.cell)));
+    mountFx(gridEl, '.ln-row', { strength: 0.38 });
   }
   renderLauncherFooter(instId, stageKey, apps);
 }
@@ -198,7 +334,7 @@ function syncLauncherSelection(instId, stageKey, scrollIntoView = false) {
   const apps = getFilteredApps(stageKey);
   const gridEl = document.getElementById(`ln-grid-${instId}`);
   if (!gridEl) return;
-  gridEl.querySelectorAll('.ln-app').forEach((btn, idx) => {
+  gridEl.querySelectorAll('.ln-item').forEach((btn, idx) => {
     const sel = idx === lst.selectedIdx;
     btn.classList.toggle('is-selected', sel);
     btn.setAttribute('aria-selected', String(sel));
@@ -249,9 +385,9 @@ function launchApp(stageKey, appId, keepOpen = false) {
 
 function createLauncherSpring({ instId, stageKey, shellEl, scrimEl, buttonEl, logoBtnEl, onOpen }) {
   let open = false, target = 0, pos = 0, vel = 0, rafId = null, lastTs = 0;
-  const bodyEl = shellEl.querySelector('.ln-body');
 
   function apply(p) {
+    const bodyEl = shellEl.querySelector('.ln-body');
     shellEl.style.visibility = p > 0.002 ? 'visible' : 'hidden';
     shellEl.style.opacity = clamp01(p * 2.2).toFixed(3);
     const scale = 0.92 + 0.08 * p;
@@ -292,6 +428,7 @@ function createLauncherSpring({ instId, stageKey, shellEl, scrimEl, buttonEl, lo
       activeLauncherInst = { instId, stageKey };
       onOpen?.();
       renderLauncher(instId, stageKey);
+      shellEl.style.visibility = 'visible';
       shellEl.classList.add('is-open');
       requestAnimationFrame(() => {
         const inp = document.getElementById(`ln-search-${instId}`);
@@ -312,18 +449,24 @@ function createLauncherSpring({ instId, stageKey, shellEl, scrimEl, buttonEl, lo
   }
 
   apply(0);
-  return { toggle: () => setOpen(!open), setOpen, isOpen: () => open };
+  return {
+    toggle: () => setOpen(!open),
+    setOpen,
+    isOpen: () => open,
+    refresh: () => { shellEl.dataset.lnVar = state.launcher.variant; apply(pos); }
+  };
 }
 
 function createBottomLauncherSpring({ instId, stageKey, shellEl, drawerEl, scrimEl, buttonEl, triggerBtnEl, closedW, openW, closedH, openH, closedLabel, onOpen }) {
   let open = false, target = 0, pw = 0, vw = 0, ph = 0, vh = 0, rafId = null, lastTs = 0;
 
   function apply() {
+    const dims = LN_BOTTOM_DIMS[state.launcher.variant] || { w: openW, h: openH };
     const stage = shellEl.closest('.desktop-stage');
     const maxStageW = (stage?.clientWidth || 900) - 24;
     const maxStageH = (stage?.clientHeight || 560) - 56;
-    const effOpenW = Math.min(openW, maxStageW);
-    const effOpenH = Math.min(openH, maxStageH);
+    const effOpenW = Math.min(dims.w, maxStageW);
+    const effOpenH = Math.min(dims.h, maxStageH);
     const curW = Math.max(closedW * 0.94, closedW + (effOpenW - closedW) * pw);
     const curH = Math.max(closedH * 0.94, closedH + (effOpenH - closedH) * ph);
 
@@ -400,5 +543,10 @@ function createBottomLauncherSpring({ instId, stageKey, shellEl, drawerEl, scrim
 
   apply();
   window.addEventListener('resize', apply);
-  return { toggle: () => setOpen(!open), setOpen, isOpen: () => open };
+  return {
+    toggle: () => setOpen(!open),
+    setOpen,
+    isOpen: () => open,
+    refresh: () => { shellEl.dataset.lnVar = state.launcher.variant; apply(); }
+  };
 }

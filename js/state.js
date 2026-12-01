@@ -68,6 +68,7 @@ const state = {
     powerProfile: 'balanced'
   },
   launcher: {
+    variant: 'simple',
     v1: { query: '', cat: 'all', selectedIdx: 0, running: { ghostty: true, zen: true }, activeId: null },
     v2: { query: '', cat: 'all', selectedIdx: 0, running: { nvim: true }, activeId: null },
     pinned: { ghostty: true, zen: true, nvim: true, zed: true, antigravity: true, btop: true }
