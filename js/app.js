@@ -8,7 +8,7 @@ let sidebarV1 = null, sidebarV2 = null;
 let launcherV1 = null, launcherV2 = null;
 let bottomV1 = null, bottomV2 = null;
 let activeLauncherInst = { instId: 'c-v1', stageKey: 'v1' };
-const shaders = { weather: [], hero: [], wave: [], mist: [] };
+const shaders = { weather: [], hero: [], wave: [], mist: [], sbPwr: [], sbWave: [] };
 
 function getTimeString() {
   if (state.timeMode !== 'live') return state.timeMode;
@@ -168,6 +168,7 @@ function bindCtrlGroup(id, key, onChange) {
     const v = btn.dataset.val;
     if (key === 'cell') state.cell = Number(v);
     else if (key === 'reducedMotion') state.reducedMotion = (v === 'still');
+    else if (key === 'sbVariant') state.sb.variant = v;
     else state[key] = v;
     if (onChange) onChange(v);
     syncUI();
@@ -184,6 +185,43 @@ function mountApp() {
   const b1 = document.getElementById('bot-drawer-v1');
   const b2 = document.getElementById('bot-drawer-v2');
 
+  // DitherSliders (drawer + sidebar share state)
+  const SLIDER_BINDINGS = {
+    vol:   { get: () => state.volLevel, set: v => { state.volLevel = v; state.outMuted = false; }, muted: () => state.outMuted },
+    mic:   { get: () => state.micLevel, set: v => { state.micLevel = v; state.micMuted = false; }, muted: () => state.micMuted },
+    sun:   { get: () => state.sunLevel, set: v => { state.sunLevel = Math.max(0.05, v); } },
+    scrub: { get: () => TRACKS[state.trackIdx].prog, set: v => { TRACKS[state.trackIdx].prog = v; } }
+  };
+
+  function mountSidebarDynamic(sbEl, k) {
+    mountPixelIcons(sbEl);
+    const heroHost = document.getElementById(`sb-gl-${k}`);
+    if (heroHost) shaders.hero.push(new DitherShader(heroHost, { field: WEATHER_SEASONS_FIELD, uniforms: { scene: state.seasonIdx }, stillTime: 6.4, cell: 2 }));
+    const pwrHost = document.getElementById(`sb-pwr-gl-${k}`);
+    if (pwrHost) shaders.sbPwr.push(new DitherShader(pwrHost, { field: AUDIO_WAVE_FIELD, uniforms: { playing: 0.7 }, stillTime: 1.8, cell: 2 }));
+    const waveHost = document.getElementById(`sb-wave-gl-${k}`);
+    if (waveHost) shaders.sbWave.push(new DitherShader(waveHost, { field: AUDIO_WAVE_FIELD, uniforms: { playing: 1 }, stillTime: 2.1, cell: 2 }));
+    sbEl.querySelectorAll('[data-slider]').forEach(el => mountDitherSlider(el, SLIDER_BINDINGS[el.dataset.slider]));
+    mountVerticalRails(sbEl);
+    mountFx(sbEl, '.qs-tile', { strength: 0.42 });
+    mountFx(sbEl, '.fx, .sb-slider-ico, .pp-opt', { strength: 0.5 });
+  }
+
+  function rebuildSidebars() {
+    [shaders.hero, shaders.sbPwr, shaders.sbWave].forEach(arr => {
+      arr.forEach(s => s.destroy());
+      arr.length = 0;
+    });
+    sb1.innerHTML = buildSidebarMarkup('v1');
+    sb2.innerHTML = buildSidebarMarkup('v2');
+    mountSidebarDynamic(sb1, 'v1');
+    mountSidebarDynamic(sb2, 'v2');
+    renderAskOrb('sb-avatar-v1');
+    renderAskOrb('sb-avatar-v2');
+    syncShaders();
+    requestAnimationFrame(paintSliders);
+  }
+
   d1.innerHTML = buildDrawerMarkup('v1');
   d2.innerHTML = buildDrawerMarkup('v2');
   sb1.innerHTML = buildSidebarMarkup('v1');
@@ -198,23 +236,16 @@ function mountApp() {
   renderCalendars();
 
   // Mount dither-sdk DitherShader instances
-  const ink = () => SEASONS[state.seasonIdx].inkBoost;
   ['v1', 'v2'].forEach(k => {
     shaders.weather.push(new DitherShader(document.getElementById(`weather-gl-${k}`), { field: WEATHER_SEASONS_FIELD, uniforms: { scene: state.seasonIdx }, stillTime: 6.4, cell: state.cell }));
-    shaders.hero.push(new DitherShader(document.getElementById(`sb-gl-${k}`), { field: WEATHER_SEASONS_FIELD, uniforms: { scene: state.seasonIdx }, stillTime: 6.4, cell: 2 }));
     shaders.wave.push(new DitherShader(document.getElementById(`wave-gl-${k}`), { field: AUDIO_WAVE_FIELD, uniforms: { playing: 1 }, stillTime: 2.1, cell: 2 }));
     shaders.mist.push(new DitherShader(document.getElementById(`mist-${k}`), { field: SHELL_MIST_FIELD, stillTime: 3.0, cell: 2 }));
     shaders.mist.push(new DitherShader(document.getElementById(`ln-mist-c-${k}`), { field: SHELL_MIST_FIELD, stillTime: 3.0, cell: 2 }));
     shaders.mist.push(new DitherShader(document.getElementById(`ln-mist-b-${k}`), { field: SHELL_MIST_FIELD, stillTime: 3.0, cell: 2 }));
   });
+  mountSidebarDynamic(sb1, 'v1');
+  mountSidebarDynamic(sb2, 'v2');
 
-  // DitherSliders (drawer + sidebar share state)
-  const SLIDER_BINDINGS = {
-    vol:   { get: () => state.volLevel, set: v => { state.volLevel = v; state.outMuted = false; }, muted: () => state.outMuted },
-    mic:   { get: () => state.micLevel, set: v => { state.micLevel = v; state.micMuted = false; }, muted: () => state.micMuted },
-    sun:   { get: () => state.sunLevel, set: v => { state.sunLevel = Math.max(0.05, v); } },
-    scrub: { get: () => TRACKS[state.trackIdx].prog, set: v => { TRACKS[state.trackIdx].prog = v; } }
-  };
   document.querySelectorAll('[data-slider]').forEach(el => mountDitherSlider(el, SLIDER_BINDINGS[el.dataset.slider]));
   new ResizeObserver(() => paintSliders()).observe(document.body);
 
@@ -566,8 +597,62 @@ function mountApp() {
 
   // Sidebar interactions
   const netOrder = ['wifi', 'lan', 'off'];
+  const pwrOrder = ['quiet', 'balanced', 'perf'];
+  const palOrder = ['twotone', 'mono', 'warm'];
   [{ el: sb1, key: 'v1' }, { el: sb2, key: 'v2' }].forEach(({ el, key }) => {
     el.addEventListener('click', e => {
+      const sbVar = e.target.closest('[data-sb-var]');
+      if (sbVar) {
+        const nextVar = sbVar.dataset.sbVar;
+        if (nextVar !== state.sb.variant) {
+          state.sb.variant = nextVar;
+          rebuildSidebars();
+          syncUI();
+          showStageToast(key, `Sidebar layout: ${nextVar}`);
+        }
+        return;
+      }
+      if (e.target.closest('[data-cycle-bt]')) {
+        state.sb.btDeviceIdx = (state.sb.btDeviceIdx + 1) % BT_DEVICES.length;
+        state.sb.btOn = true;
+        syncUI();
+        showStageToast(key, `Audio device: ${BT_DEVICES[state.sb.btDeviceIdx].name}`);
+        return;
+      }
+      if (e.target.closest('[data-cycle-pwr]')) {
+        state.sb.powerProfile = pwrOrder[(pwrOrder.indexOf(state.sb.powerProfile) + 1) % pwrOrder.length];
+        syncUI();
+        return;
+      }
+      const actFn = e.target.closest('[data-act-fn]');
+      if (actFn) {
+        if (actFn.dataset.actFn === 'cycle-palette') {
+          state.palette = palOrder[(palOrder.indexOf(state.palette) + 1) % palOrder.length];
+          document.querySelectorAll('#ctrl-palette .ctrl-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.palette));
+          syncUI();
+          showStageToast(key, `Accent: ${state.palette}`);
+        } else if (actFn.dataset.actFn === 'cycle-season') {
+          state.seasonIdx = (state.seasonIdx + 1) % SEASONS.length;
+          syncUI();
+          showStageToast(key, `Scene: ${SEASONS[state.seasonIdx].label}`);
+        }
+        return;
+      }
+      const recAct = e.target.closest('[data-rec-act]');
+      if (recAct) {
+        if (recAct.dataset.recAct === 'toggle') toggleRecording();
+        else { state.recRunning = false; state.recSeconds = 0; syncUI(); showStageToast(key, 'Recording reset'); }
+        return;
+      }
+      const deckMedia = e.target.closest('[data-deck-media]');
+      if (deckMedia) {
+        const m = deckMedia.dataset.deckMedia;
+        if (m === 'play') state.mediaPlaying = !state.mediaPlaying;
+        else if (m === 'prev') state.trackIdx = (state.trackIdx - 1 + TRACKS.length) % TRACKS.length;
+        else if (m === 'next') state.trackIdx = (state.trackIdx + 1) % TRACKS.length;
+        syncUI();
+        return;
+      }
       const t = e.target.closest('[data-qs]');
       if (t) {
         const k = t.dataset.qs;
@@ -607,6 +692,7 @@ function mountApp() {
   bindCtrlGroup('ctrl-wp', 'wp', v => document.body.setAttribute('data-wp', v));
   bindCtrlGroup('ctrl-time', 'timeMode');
   bindCtrlGroup('ctrl-motion', 'reducedMotion');
+  bindCtrlGroup('ctrl-sb-variant', 'sbVariant', () => rebuildSidebars());
 
   // Export Modal Wiring (iframe-safe copy via execCommand)
   const modal = document.getElementById('export-modal');
@@ -675,6 +761,10 @@ function syncShaders() {
   shaders.weather.forEach(s => s.set({ matrix: state.matrix, cell: state.cell, palette: [paper, [...mid, 1], [...inkC, 1]], uniforms: { scene: state.seasonIdx } }));
   shaders.hero.forEach(s => s.set({ matrix: state.matrix, cell: Math.max(2, state.cell), palette: ['transparent', [...inkC, 0.42], [...inkC, 1]], uniforms: { scene: state.seasonIdx } }));
   shaders.wave.forEach(s => s.set({ matrix: state.matrix, cell: Math.max(2, state.cell), palette: ['transparent', [...pal.glInk, 1]], uniforms: { playing: state.mediaPlaying ? 1 : 0 } }));
+  const pwrMap = { quiet: [0.22, 0.45], balanced: [0.65, 1.0], perf: [1.0, 1.75] };
+  const [pwrPlay, pwrSpeed] = pwrMap[state.sb.powerProfile] || [0.65, 1.0];
+  shaders.sbPwr.forEach(s => s.set({ matrix: state.matrix, cell: Math.max(2, state.cell), palette: ['transparent', [...pal.glInk, 0.95]], uniforms: { playing: pwrPlay }, speed: pwrSpeed }));
+  shaders.sbWave.forEach(s => s.set({ matrix: state.matrix, cell: Math.max(2, state.cell), palette: ['transparent', [...pal.glInk, 1]], uniforms: { playing: state.mediaPlaying ? 1 : 0 } }));
   shaders.mist.forEach(s => s.set({ matrix: 'blue-noise', cell: Math.max(2, state.cell), palette: ['transparent', [...pal.glInk, 1]] }));
 }
 
@@ -728,9 +818,9 @@ window.addEventListener('load', async () => {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(syncUI);
   }
-  // Showcase the Centered Pixora App Launcher (01) and Bottom-Edge Notch/Dock Launcher (02) on load
+  // Showcase the new Bento Edge Sidebar (01) and Bottom-Edge Dock Launcher (02) on load
   setTimeout(() => {
-    if (launcherV1 && !launcherV1.isOpen()) launcherV1.setOpen(true);
+    if (sidebarV1 && !sidebarV1.isOpen()) sidebarV1.setOpen(true);
     if (bottomV2 && !bottomV2.isOpen()) bottomV2.setOpen(true);
   }, 420);
 });

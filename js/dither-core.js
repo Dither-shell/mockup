@@ -246,6 +246,13 @@ class DitherShader {
     this.resize();
     SHADERS.add(this);
   }
+  destroy() {
+    SHADERS.delete(this);
+    this.ro?.disconnect();
+    this.io?.disconnect();
+    this.canvas?.remove();
+    this.gl = null;
+  }
   uploadMatrix() {
     const gl = this.gl, map = getThresholdMap(this.matrix), rs = 256 / map.steps;
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.thTex);
@@ -400,6 +407,7 @@ const notchPath = (w, h, n) => `M${n} 0H${w - n}V${n}H${w}V${h - n}H${w - n}V${h
 
 const SLIDERS = [];
 function mountDitherSlider(el, { get, set, muted = () => false }) {
+  if (el._sliderMounted) return el._sliderMounted;
   el.classList.add('dsl');
   el.setAttribute('role', 'slider');
   el.setAttribute('tabindex', '0');
@@ -438,6 +446,7 @@ function mountDitherSlider(el, { get, set, muted = () => false }) {
     e.preventDefault(); set(clamp01(get() + d)); syncUI();
   });
   SLIDERS.push(s);
+  el._sliderMounted = s;
   return s;
 }
 function paintSlider(s) {
@@ -481,6 +490,9 @@ function paintSlider(s) {
   el.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
 }
 function paintSliders() {
+  for (let i = SLIDERS.length - 1; i >= 0; i--) {
+    if (!SLIDERS[i].el.isConnected) SLIDERS.splice(i, 1);
+  }
   SLIDERS.forEach(paintSlider);
   paintLevelLabels();
 }

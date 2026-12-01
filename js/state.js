@@ -24,6 +24,11 @@ const TRACKS = [
   { title: 'Polaris Nocturne', artist: 'Zig Core FM', dur: '4:06', prog: 0.78 }
 ];
 
+const BT_DEVICES = [
+  { name: 'Studio Buds', bat: '90%' },
+  { name: 'WH-1000XM5', bat: '74%' }
+];
+
 const SPRING_PRESETS = {
   silky:  { openW: { k: 240, d: 28, m: 1 }, openH: { k: 195, d: 26, m: 1 }, closeW: { k: 310, d: 34, m: 1 }, closeH: { k: 290, d: 33, m: 1 } },
   snappy: { openW: { k: 420, d: 35, m: 1 }, openH: { k: 360, d: 33, m: 1 }, closeW: { k: 460, d: 40, m: 1 }, closeH: { k: 440, d: 39, m: 1 } },
@@ -53,8 +58,10 @@ const state = {
   calSelectedDay: 1,
   toggles: { wifi: true, patch: true, quiet: false },
   sb: {
+    variant: 'bento',
     netMode: 'lan',
-    btOn: false,
+    btOn: true,
+    btDeviceIdx: 0,
     keepAwake: true,
     nightLight: false,
     gameMode: false,
@@ -167,44 +174,49 @@ function renderAskOrb(canvasId) {
   }
 }
 
-// Borderless 10-Lobe Scallop Dial with SVG FillPattern progress
-function renderScallopDial(btnId, ratio) {
-  const btn = document.getElementById(btnId);
-  if (!btn) return;
-  btn.querySelectorAll('svg.scallop-bg').forEach(n => n.remove());
-
-  const lobes = 10, cx = 18, cy = 18, steps = 120;
+let _scallopSeq = 0;
+/** Shared borderless multi-lobe scalloped SVG FillPattern renderer. */
+function renderScallopBadge(host, { size = 36, lobes = 10, ratio = 1, bg = '#08080b', dotOpacity = 0.48, altOpacity = 0.30 } = {}) {
+  if (!host) return;
+  host.querySelectorAll('svg.scallop-bg').forEach(n => n.remove());
+  const c = size / 2, baseR = size * 0.422, amp = size * 0.043, steps = 120;
   let pathD = '';
   for (let i = 0; i <= steps; i++) {
     const a = (i / steps) * Math.PI * 2;
-    const r = 15.2 + 1.55 * Math.cos(lobes * a);
-    const x = (cx + r * Math.cos(a)).toFixed(2);
-    const y = (cy + r * Math.sin(a)).toFixed(2);
+    const r = baseR + amp * Math.cos(lobes * a);
+    const x = (c + r * Math.cos(a)).toFixed(2);
+    const y = (c + r * Math.sin(a)).toFixed(2);
     pathD += (i === 0 ? `M${x} ${y}` : `L${x} ${y}`);
   }
   pathD += 'Z';
 
   const pal = PALETTES[state.palette];
-  const clipId = `clip-${btnId}`;
-  const patId = `pat-${btnId}`;
-  const fillTop = (36 * (1 - ratio)).toFixed(1);
+  const uid = host.id || `sc-${++_scallopSeq}`;
+  const clipId = `clip-${uid}`;
+  const patId = `pat-${uid}`;
+  const fillTop = (size * (1 - clamp01(ratio))).toFixed(1);
 
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 36 36');
+  svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
   svg.classList.add('scallop-bg');
-  svg.style.cssText = 'position:absolute;inset:0;width:36px;height:36px;pointer-events:none;z-index:0;';
+  svg.style.cssText = `position:absolute;inset:0;width:${size}px;height:${size}px;pointer-events:none;z-index:0;`;
   svg.innerHTML = `
     <defs>
       <clipPath id="${clipId}"><path d="${pathD}"/></clipPath>
       <pattern id="${patId}" width="4" height="4" patternUnits="userSpaceOnUse">
-        <rect x="0" y="0" width="1.5" height="1.5" fill="${pal.hex}" fill-opacity="0.48"/>
-        <rect x="2" y="2" width="1.5" height="1.5" fill="${pal.hex}" fill-opacity="0.30"/>
+        <rect x="0" y="0" width="1.5" height="1.5" fill="${pal.hex}" fill-opacity="${dotOpacity}"/>
+        <rect x="2" y="2" width="1.5" height="1.5" fill="${pal.hex}" fill-opacity="${altOpacity}"/>
       </pattern>
     </defs>
-    <path d="${pathD}" fill="#08080b"/>
+    <path d="${pathD}" fill="${bg}"/>
     <g clip-path="url(#${clipId})">
-      <rect x="0" y="${fillTop}" width="36" height="36" fill="url(#${patId})"/>
+      <rect x="0" y="${fillTop}" width="${size}" height="${size}" fill="url(#${patId})"/>
     </g>
   `;
-  btn.prepend(svg);
+  host.prepend(svg);
+}
+
+// Borderless 10-Lobe Scallop Dial with SVG FillPattern progress
+function renderScallopDial(btnId, ratio) {
+  renderScallopBadge(document.getElementById(btnId), { size: 36, lobes: 10, ratio });
 }
