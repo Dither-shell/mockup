@@ -439,6 +439,7 @@
   height: 14px;
   pointer-events: none;
 }
+.bot-ear path { fill: var(--shell-bg); }
 .bot-ear.left { left: -14px; }
 .bot-ear.right { right: -14px; }
 
@@ -483,7 +484,7 @@
   justify-content: center;
   gap: 4px;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.015);
+  background: transparent;
 }
 
 .bot-pill-hint {
