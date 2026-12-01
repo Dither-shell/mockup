@@ -72,6 +72,14 @@ const state = {
     v1: { query: '', cat: 'all', selectedIdx: 0, running: { ghostty: true, zen: true }, activeId: null },
     v2: { query: '', cat: 'all', selectedIdx: 0, running: { nvim: true }, activeId: null },
     pinned: { ghostty: true, zen: true, nvim: true, zed: true, antigravity: true, btop: true }
+  },
+  widgets: {
+    mode: 'full',
+    dialMode: 'cpu',
+    cpu: 24,
+    ram: 55,
+    gpu: 32,
+    disk: 87
   }
 };
 

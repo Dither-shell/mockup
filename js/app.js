@@ -118,6 +118,7 @@ function syncUI() {
     b.classList.toggle('active', b.dataset.val === state.launcher.variant);
   });
   syncSidebar();
+  syncWidgets();
   syncShaders();
 
   // Render Real HTML DitherNumber Clocks + 2x Loupes
@@ -173,6 +174,7 @@ function bindCtrlGroup(id, key, onChange) {
     else if (key === 'reducedMotion') state.reducedMotion = (v === 'still');
     else if (key === 'sbVariant') state.sb.variant = v;
     else if (key === 'lnVariant') state.launcher.variant = v;
+    else if (key === 'widgetsMode') state.widgets.mode = v;
     else state[key] = v;
     if (onChange) onChange(v);
     syncUI();
@@ -276,6 +278,10 @@ function mountApp() {
   l2.innerHTML = buildLauncherMarkup('c-v2', 'center');
   b1.innerHTML = buildLauncherMarkup('b-v1', 'bottom');
   b2.innerHTML = buildLauncherMarkup('b-v2', 'bottom');
+  const w1 = document.getElementById('widgets-v1');
+  const w2 = document.getElementById('widgets-v2');
+  if (w1) w1.innerHTML = buildWidgetsMarkup('v1');
+  if (w2) w2.innerHTML = buildWidgetsMarkup('v2');
 
   mountPixelIcons();
   mountVuMeter();
@@ -286,6 +292,8 @@ function mountApp() {
     shaders.weather.push(new DitherShader(document.getElementById(`weather-gl-${k}`), { field: WEATHER_SEASONS_FIELD, uniforms: { scene: state.seasonIdx }, stillTime: 6.4, cell: state.cell }));
     shaders.wave.push(new DitherShader(document.getElementById(`wave-gl-${k}`), { field: AUDIO_WAVE_FIELD, uniforms: { playing: 1 }, stillTime: 2.1, cell: 2 }));
     shaders.mist.push(new DitherShader(document.getElementById(`mist-${k}`), { field: SHELL_MIST_FIELD, stillTime: 3.0, cell: 2 }));
+    const wdNowGl = document.getElementById(`wd-now-gl-${k}`);
+    if (wdNowGl) shaders.wave.push(new DitherShader(wdNowGl, { field: AUDIO_WAVE_FIELD, uniforms: { playing: 1 }, stillTime: 2.1, cell: 2 }));
   });
   mountLauncherMist();
   mountSidebarDynamic(sb1, 'v1');
@@ -747,6 +755,46 @@ function mountApp() {
   bindCtrlGroup('ctrl-motion', 'reducedMotion');
   bindCtrlGroup('ctrl-sb-variant', 'sbVariant', () => rebuildSidebars());
   bindCtrlGroup('ctrl-ln-variant', 'lnVariant', () => rebuildLaunchers());
+  bindCtrlGroup('ctrl-widgets', 'widgetsMode');
+
+  // Interactive Desktop Widgets
+  const timeModes = ['11:36', '22:19', 'live'];
+  [{ el: w1, key: 'v1' }, { el: w2, key: 'v2' }].forEach(({ el, key }) => {
+    if (!el) return;
+    el.addEventListener('click', e => {
+      const calDay = e.target.closest('[data-wd-cal-day]');
+      if (calDay) {
+        state.calSelectedDay = Number(calDay.dataset.wdCalDay);
+        syncUI();
+        return;
+      }
+      if (e.target.closest('[data-wd-dial]')) {
+        const idx = WD_DIAL_MODES.indexOf(state.widgets.dialMode);
+        state.widgets.dialMode = WD_DIAL_MODES[(idx + 1) % WD_DIAL_MODES.length];
+        syncWidgets();
+        return;
+      }
+      if (e.target.closest('[data-wd-weather]')) {
+        state.seasonIdx = (state.seasonIdx + 1) % SEASONS.length;
+        syncUI();
+        return;
+      }
+      if (e.target.closest('[data-wd-clock]')) {
+        state.timeMode = timeModes[(timeModes.indexOf(state.timeMode) + 1) % timeModes.length];
+        document.querySelectorAll('#ctrl-time .ctrl-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.timeMode));
+        syncUI();
+        return;
+      }
+      const deckMedia = e.target.closest('[data-deck-media]');
+      if (deckMedia) {
+        const m = deckMedia.dataset.deckMedia;
+        if (m === 'play') state.mediaPlaying = !state.mediaPlaying;
+        else if (m === 'prev') state.trackIdx = (state.trackIdx - 1 + TRACKS.length) % TRACKS.length;
+        else if (m === 'next') state.trackIdx = (state.trackIdx + 1) % TRACKS.length;
+        syncUI();
+      }
+    });
+  });
 
   // Export Modal Wiring (iframe-safe copy via execCommand)
   const modal = document.getElementById('export-modal');
@@ -801,6 +849,7 @@ function mountApp() {
     lastNow = now;
     SHADERS.forEach(s => s.tick(now, dt, state.reducedMotion));
     tickVuMeter(now * 0.001);
+    tickWidgetSpines(now * 0.001);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -835,6 +884,7 @@ setInterval(() => {
     const timeStr = getTimeString();
     renderHtmlDitherClock(document.getElementById('clock-v1'), timeStr, { scale: 1, heightPx: 26 });
     renderHtmlDitherClock(document.getElementById('clock-v2'), timeStr, { scale: 1, heightPx: 26 });
+    syncWidgets();
   }
 }, 1000);
 

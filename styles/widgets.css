@@ -1,0 +1,394 @@
+/* ============================================================
+   DESKTOP WIDGET SUITE (SKIES-INSPIRED · DITHERCN POLARIS)
+   ============================================================ */
+.desktop-widgets {
+  position: absolute;
+  inset: 48px 18px 50px 10px;
+  z-index: 6;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.desktop-widgets.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.desktop-widgets.is-minimal .wd-right-pair,
+.desktop-widgets.is-minimal .wd-now-pill {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+}
+
+/* ---- Vertical Left-Edge Bayer-Dithered Audio Spine ---- */
+.wd-spine-canvas {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 34px;
+  height: calc(100% - 8px);
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+/* ---- Top-Left Monumental Stacked DitherNumber Clock + Weather + Now Playing ---- */
+.wd-left-col {
+  position: absolute;
+  left: 44px;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.wd-monumental {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 0.84;
+  user-select: none;
+  cursor: pointer;
+  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.55));
+}
+
+.wd-mon-row {
+  display: flex;
+  align-items: center;
+  height: 54px;
+}
+
+.wd-mon-hh.dither-clock,
+.wd-mon-mm.dither-clock {
+  font-size: 62px;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+}
+
+.wd-mon-date {
+  margin-top: 6px;
+  font-family: 'Inter', sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(238, 241, 248, 0.84);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+.wd-weather-line {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(8, 8, 11, 0.72);
+  color: #aeb6cd;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  border: 0;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+.wd-weather-line > :not(.dither-fx) { position: relative; z-index: 1; }
+.wd-weather-line:hover {
+  background: rgba(8, 8, 11, 0.9);
+  color: #eef1f8;
+}
+
+/* Sleek Single Notification / Media Card */
+.wd-now-pill {
+  position: relative;
+  width: 248px;
+  border-radius: 14px;
+  background: rgba(8, 8, 11, 0.90);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow: hidden;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.58);
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.wd-now-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.wd-now-art {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #10121c;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.wd-now-art .gl-host {
+  position: absolute;
+  inset: 0;
+}
+
+.wd-now-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+.wd-now-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #eef1f8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wd-now-artist {
+  font-size: 9.5px;
+  color: #7d859c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wd-now-ctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.wd-now-bar {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.wd-now-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--dither-accent);
+}
+
+/* ---- Top-Right Complication Pair (Calendar + Chronograph Dial) ---- */
+.wd-right-pair {
+  position: absolute;
+  top: 12px;
+  right: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: auto;
+  transition: right 280ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms ease, transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.desktop-stage:has(.edge-sidebar-shell.is-open) .wd-right-pair {
+  right: 374px;
+}
+
+.wd-sq-card {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  border-radius: 18px;
+  background: rgba(8, 8, 11, 0.90);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Calendar Card */
+.wd-cal-sq {
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.wd-cal-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.wd-cal-month {
+  font-size: 12px;
+  font-weight: 600;
+  color: #eef1f8;
+  letter-spacing: -0.01em;
+}
+.wd-cal-year {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: #6f768c;
+}
+
+.wd-cal-matrix {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 3px;
+  column-gap: 1px;
+  text-align: center;
+  align-items: center;
+}
+
+.wd-cal-wd {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  color: #6b7288;
+  padding-bottom: 2px;
+}
+
+.wd-cal-d {
+  position: relative;
+  width: 20px;
+  height: 18px;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #c7cde0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.wd-cal-d.is-dim { color: #434859; }
+.wd-cal-d:hover:not(.is-today) { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.wd-cal-d.is-today {
+  background: var(--dither-accent);
+  color: #08080b;
+  font-weight: 700;
+}
+
+/* Chronograph Telemetry Dial Card */
+.wd-dial-sq {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wd-dial-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wd-dial-hands {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.wd-dhand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform-origin: center bottom;
+  border-radius: 999px;
+}
+.wd-dhand.hour {
+  width: 2.8px;
+  height: 36px;
+  margin-left: -1.4px;
+  background: rgba(238, 241, 248, 0.9);
+}
+.wd-dhand.min {
+  width: 2px;
+  height: 52px;
+  margin-left: -1px;
+  background: var(--dither-accent);
+}
+.wd-dhand.sec {
+  width: 1.2px;
+  height: 58px;
+  margin-left: -0.6px;
+  background: #e06c75;
+  opacity: 0.92;
+}
+.wd-dhand-cap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 999px;
+  background: var(--dither-accent);
+  box-shadow: 0 0 0 2px #08080b;
+}
+
+.wd-dial-center-readout {
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+  pointer-events: none;
+}
+.wd-dial-lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.12em;
+  color: #7d849b;
+}
+.wd-dial-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #eef1f8;
+}
+
+.wd-subdial {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  line-height: 1.05;
+}
+.wd-subdial.left  { left: 25px;  top: 50%; transform: translateY(-50%); }
+.wd-subdial.right { right: 25px; top: 50%; transform: translateY(-50%); }
+.wd-subdial.bot   { left: 50%;   bottom: 24px; transform: translateX(-50%); }
+.wd-subdial b {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #e4e8f6;
+}
+.wd-subdial span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 6.5px;
+  color: #7b8299;
+}
+
+@media (max-width: 980px) {
+  .desktop-stage:has(.edge-sidebar-shell.is-open) .wd-right-pair { display: none; }
+}
+@media (max-width: 700px) {
+  .wd-right-pair { display: none; }
+}
