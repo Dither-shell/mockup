@@ -29,6 +29,7 @@ jobs:
           mkdir -p _site
           cp arctic.html _site/index.html
           cp arctic.html _site/arctic.html
+          cp -r styles partials js _site/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

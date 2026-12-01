@@ -1,6 +1,11 @@
 *
 !.gitignore
 !arctic.html
+!styles/
+!styles/**
+!partials/
+!partials/**
+!js/
+!js/**
 !.github/
-!.github/workflows/
-!.github/workflows/pages.yml
+!.github/**

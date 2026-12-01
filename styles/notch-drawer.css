@@ -1,0 +1,359 @@
+/* Decoupled Centered Spring Anchors (Zero Reflow!) */
+.spring-anchor-v1 {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  pointer-events: none;
+}
+
+.spring-anchor-v2 {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  pointer-events: none;
+}
+
+.spring-shell {
+  position: relative;
+  background: var(--shell-bg);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.54);
+  pointer-events: auto;
+  will-change: width, height, box-shadow;
+  overflow: visible;
+}
+
+.spring-shell.mode-notch {
+  border-radius: 0 0 var(--notch-radius) var(--notch-radius);
+}
+
+.spring-shell.mode-island {
+  border-radius: var(--hero-radius);
+}
+
+.spring-shell.is-open {
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.84);
+}
+
+.notch-ear {
+  position: absolute;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.notch-ear.left { left: -14px; }
+.notch-ear.right { right: -14px; }
+
+.shell-clip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell-mist-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.55;
+}
+
+.compact-trigger {
+  position: relative;
+  z-index: 3;
+  height: 38px;
+  width: 100%;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.trigger-pill-hint {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 150ms ease, width 150ms ease;
+}
+
+.compact-trigger:hover .trigger-pill-hint {
+  width: 28px;
+  background: var(--dither-accent);
+}
+
+/* ============================================================
+   EXPANDED POLARIS SPRING DRAWER (636 x 340 inner)
+   ============================================================ */
+.drawer-anchor {
+  position: relative;
+  z-index: 2;
+  width: 700px;
+  height: 392px;
+  padding: 0 12px 12px;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: top center;
+  will-change: opacity, transform;
+}
+
+.drawer-anchor.interactive {
+  pointer-events: auto;
+}
+
+.spring-item {
+  will-change: transform, opacity;
+}
+
+.p-card {
+  position: relative;
+  background: var(--card-bg);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Weather & Seasons Live WebGL Hero Card */
+.weather-hero {
+  position: relative;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0b0b10;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 13px;
+}
+
+.weather-hero canvas.dither-shader-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+.weather-hero-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 8, 12, 0.5) 0%, rgba(8, 8, 12, 0) 28%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wh-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46%;
+  background: #0b0b10;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.weather-hero > *:not(.gl-host):not(.weather-hero-vignette):not(.wh-fade) {
+  position: relative;
+  z-index: 2;
+}
+
+.season-chip {
+  border: none;
+  background: rgba(10, 11, 16, 0.72);
+  color: #8f96aa;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.season-chip:hover {
+  background: rgba(24, 26, 36, 0.9);
+  color: #e6eaf4;
+}
+
+.season-chip { position: relative; overflow: hidden; }
+.season-chip > .px-slot, .season-chip > span:not(.px-slot) { position: relative; z-index: 1; }
+
+.season-chip.active {
+  background: rgba(var(--dither-accent-rgb), 0.16);
+  color: var(--dither-accent);
+}
+
+/* Right Column Stack inside Polaris Drawer */
+.drawer-right {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  height: 100%;
+}
+
+/* Polaris Audio Waveform Card */
+.media-card {
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.media-wave-box {
+  position: relative;
+  height: 30px;
+  border-radius: 6px;
+  background: #09090d;
+  overflow: hidden;
+}
+
+
+
+.media-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: #171720;
+  color: #ced4e4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.media-btn:hover { background: #222330; color: #ffffff; }
+.media-btn.play { background: var(--dither-accent); color: #08080b; }
+
+/* Criss-Cross Polaris Dither Slider */
+.p-slider-track {
+  position: relative;
+  height: 7px;
+  border-radius: 4px;
+  background: #171720;
+  cursor: ew-resize;
+  overflow: hidden;
+}
+
+.p-dither-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background: var(--dither-accent);
+  pointer-events: none;
+}
+
+/* Bottom Split: Calendar + Polaris Switches */
+.drawer-bottom-split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 9px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Polaris Pill Switch */
+.p-switch {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border: none;
+  border-radius: 99px;
+  background: #191a24;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: background 150ms ease;
+}
+
+.p-switch-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--dither-accent);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 260ms steps(15, end);
+}
+
+.p-switch.on .p-switch-fill { clip-path: inset(0 0 0 0); }
+
+.p-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 99px;
+  background: #8c92a6;
+  transition: transform 240ms steps(7, end), background 140ms ease;
+  z-index: 2;
+}
+
+.p-switch.on .p-switch-knob {
+  transform: translateX(14px);
+  background: #ffffff;
+}
+
+/* Compact Calendar */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+
+.cal-head {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  color: #5b6073;
+  padding-bottom: 3px;
+}
+
+.cal-day {
+  height: 20px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #c5cbe0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.cal-day:hover { background: #191a24; }
+.cal-day.muted { color: #434756; }
+.cal-day.today { background: var(--dither-accent); color: #07070a; font-weight: 600; }
+.cal-day.selected:not(.today) { background: #22232f; color: #f4f6fb; }

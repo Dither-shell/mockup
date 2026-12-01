@@ -1,0 +1,151 @@
+<!-- ==========================================================
+     VARIANT 01: FLUSH NOTCH + TRANSPARENT REST + EDGE SIDEBAR
+     ========================================================== -->
+<section class="flex flex-col gap-2">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span class="text-[12.5px] font-medium text-[#eef1f7]">01 · Notch + Transparent Rest</span>
+      <span class="font-mono-tech text-[10px] text-[#7c8294] bg-[#101015] px-1.5 py-0.5 rounded">
+        DITHER-SHADER · HTML DITHER-NUMBER · SPRING
+      </span>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button class="spring-action-btn" id="btn-launcher-v1" title="Click Arctic logo or this button to spring open the Centered Pixora Launcher">
+        <span class="dot"></span>
+        <span>Center Launcher</span>
+      </button>
+      <button class="spring-action-btn" id="btn-bottom-v1" title="Click bottom dock or this button to spring the Bottom-Edge Notch Launcher">
+        <span class="dot"></span>
+        <span>Bottom Notch</span>
+      </button>
+      <button class="spring-action-btn" id="btn-toggle-v1">
+        <span class="dot"></span>
+        <span>Spring Notch</span>
+      </button>
+      <button class="spring-action-btn" id="btn-sidebar-v1" title="Click right Wi-Fi icons or this button to spring the edge sidebar">
+        <span class="dot"></span>
+        <span>Spring Sidebar</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="monitor-frame">
+    <div class="desktop-stage" id="stage-v1">
+      <div class="wp-layer wp-polaris"></div>
+      <div class="wp-layer wp-clouds"></div>
+      <div class="wp-layer wp-void"></div>
+      <div class="stage-night-light"><span class="nl-dots"></span></div>
+      <div class="stage-toast" id="toast-v1"></div>
+
+      <div class="stage-scrim" id="scrim-v1"></div>
+
+      <!-- Transparent Left & Right Topbar Strips -->
+      <header class="topbar-v1">
+        <div class="v1-side" id="v1-left-side">
+          <button class="brand-launcher-btn fx" id="btn-launcher-logo-v1" title="Open Pixora App Launcher">
+            <img class="brand-logo" src="data:image/png;base64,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" width="20" height="20" alt="Arctic" />
+            <img class="brand-active-ico" id="v1-active-ico" alt="" />
+            <div class="flex flex-col leading-[1.12]">
+              <span class="font-mono-tech text-[9px] text-white/50" id="v1-active-id">io.github.mvkweb.Polaris</span>
+              <span class="text-[11.5px] font-semibold text-white" id="v1-active-name">Polaris</span>
+            </div>
+          </button>
+          <div class="v1-tick hide-sm"></div>
+          <span class="inline-flex items-center gap-1.5 text-white/75 hide-sm">
+            <span class="px-slot bar-weather-ico" data-px="snow" data-size="11"></span>
+            <span>Good afternoon</span>
+          </span>
+          <div class="v1-tick hide-md"></div>
+          <span class="inline-flex items-center gap-1.5 text-white/85 truncate max-w-[210px] hide-md">
+            <span class="px-slot accent-color" data-px="play" data-size="10"></span>
+            <span class="truncate bar-track-title">Iron Armor · YooloBot XP</span>
+          </span>
+        </div>
+
+        <div class="v1-side" id="v1-right-side">
+          <span class="relative inline-flex items-center text-white/85 hide-sm">
+            <span class="px-slot" data-px="bell" data-size="12"></span>
+            <span class="font-mono-tech text-[8px] font-semibold bg-[#cf3e46] text-white px-1 rounded-full -ml-1 -mt-2 leading-[12px]">2</span>
+          </span>
+          <span class="font-mono-tech text-[11px] text-white/85 whitespace-nowrap hide-md bar-temp-text">-4°C</span>
+          <span class="font-mono-tech text-[11px] text-white/88 whitespace-nowrap hide-md">Tue, Dec 1</span>
+          <div class="v1-tick hide-md"></div>
+          <button class="v1-tray-btn" id="btn-wifi-v1" title="Open Right-Edge Control Sidebar">
+            <span class="px-slot" data-px="wifi" data-size="13"></span>
+            <span class="px-slot" data-px="volume" data-size="13"></span>
+            <span class="px-slot" data-px="power" data-size="13"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Decoupled Centered Spring Notch -->
+      <div class="spring-anchor-v1">
+        <div class="spring-shell mode-notch" id="shell-v1">
+          <svg class="notch-ear left" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M14 0H0C7.732 0 14 6.268 14 14V0Z" fill="#08080b"/>
+          </svg>
+          <svg class="notch-ear right" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M0 0H14C6.268 0 0 6.268 0 14V0Z" fill="#08080b"/>
+          </svg>
+
+          <div class="shell-clip">
+            <div class="shell-mist-canvas gl-host" id="mist-v1"></div>
+
+            <div class="compact-trigger" id="trigger-v1" title="Click to spring open Polaris Notch Deck">
+              <div class="inline-flex items-center gap-1.5 text-[#cfd5e6] font-mono-tech text-[11px]">
+                <span class="px-slot accent-color bar-weather-ico" data-px="snow" data-size="12"></span>
+                <span class="bar-temp-text">-4°C</span>
+              </div>
+
+              <div class="dither-clock size-bar" id="clock-v1"></div>
+
+              <div class="inline-flex items-center gap-2 accent-color">
+                <span class="px-slot" data-px="netTree" data-size="12"></span>
+                <span class="px-slot" data-px="cable" data-size="12"></span>
+              </div>
+              <span class="trigger-pill-hint"></span>
+            </div>
+
+            <div class="drawer-anchor" id="drawer-v1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monitor-Edge Right Sidebar (Variant 01) -->
+      <aside class="edge-sidebar-shell" id="sidebar-shell-v1" aria-label="Control Sidebar">
+        <span class="sb-shadow" aria-hidden="true"></span>
+        <span class="sb-smear" aria-hidden="true"></span>
+        <svg class="sb-ear top" viewBox="0 0 16 16" aria-hidden="true"><path d="M16 0V16H0C8.837 16 16 8.837 16 0Z"/></svg>
+        <svg class="sb-ear bottom" viewBox="0 0 16 16" aria-hidden="true"><path d="M16 16V0H0C8.837 0 16 7.163 16 16Z"/></svg>
+        <div class="sb-clip" id="sidebar-body-v1"></div>
+      </aside>
+
+      <!-- Centered Pixora App Launcher (Variant 01) -->
+      <div class="launcher-shell" id="launcher-v1" role="dialog" aria-label="Polaris App Launcher"></div>
+
+      <!-- Bottom Monitor-Edge Notch Launcher (Variant 01) -->
+      <div class="bot-anchor-v1">
+        <div class="bot-shell mode-notch" id="bot-shell-v1">
+          <svg class="bot-ear left" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M14 14H0C7.732 14 14 7.732 14 0V14Z" fill="#08080b"/>
+          </svg>
+          <svg class="bot-ear right" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M0 14H14C6.268 14 0 7.732 0 0V14Z" fill="#08080b"/>
+          </svg>
+          <div class="bot-clip">
+            <div class="bot-drawer" id="bot-drawer-v1" role="dialog" aria-label="Bottom Notch App Launcher"></div>
+            <div class="bot-dock" id="bot-dock-v1">
+              <span class="bot-pill-hint" id="bot-pill-v1" title="Spring open Bottom Launcher"></span>
+              <div class="bot-dock-apps" id="bot-dock-apps-v1"></div>
+              <span class="bot-dock-sep"></span>
+              <button class="bot-dock-trigger fx" id="bot-trigger-v1" title="Spring open Bottom-Edge App Launcher">
+                <span class="px-slot" data-px="grid" data-size="11"></span>
+                <span class="bot-trig-label">Apps</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

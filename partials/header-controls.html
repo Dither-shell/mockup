@@ -1,0 +1,68 @@
+<!-- ==========================================================
+     TOP CONTROL HEADER (DITHERCN ENGINE KNOBS)
+     ========================================================== -->
+<header class="flex flex-col gap-3 pb-4 border-b border-white/[0.06]">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <canvas id="header-orb" class="pixel-crisp rounded-[6px]" width="24" height="24"></canvas>
+      <div>
+        <h1 class="text-[15px] font-semibold tracking-[-0.02em] text-[#f2f4fa] leading-tight">
+          Polaris · dithercn Topbar &amp; Edge Sidebar
+        </h1>
+        <p class="text-[11.5px] text-[#7f8699] mt-0.5">
+          Real GPU WebGL <span class="font-mono-tech text-[#aeb6cc]">DitherShader</span> fields, HTML <span class="font-mono-tech text-[#aeb6cc]">DitherNumber</span> typography, and monitor-edge spring drawers
+        </p>
+      </div>
+    </div>
+
+    <button class="spring-action-btn" id="btn-export-tsx">
+      <span class="px-slot" data-px="sliders" data-size="11"></span>
+      <span>Export dithercn TSX</span>
+    </button>
+  </div>
+
+  <!-- Interactive Engine Controls -->
+  <div class="flex flex-wrap items-center gap-2">
+    <div class="ctrl-group" id="ctrl-matrix" title="Threshold Matrix">
+      <button class="ctrl-btn" data-val="bayer2">bayer2</button>
+      <button class="ctrl-btn active" data-val="bayer4">bayer4</button>
+      <button class="ctrl-btn" data-val="bayer8">bayer8</button>
+      <button class="ctrl-btn" data-val="blue-noise">blue-noise</button>
+    </div>
+
+    <div class="ctrl-group" id="ctrl-cell" title="--dither-cell size">
+      <button class="ctrl-btn active" data-val="1">1px</button>
+      <button class="ctrl-btn" data-val="2">2px</button>
+      <button class="ctrl-btn" data-val="3">3px</button>
+    </div>
+
+    <div class="ctrl-group" id="ctrl-palette" title="Theme Accent">
+      <button class="ctrl-btn active" data-val="twotone">Periwinkle</button>
+      <button class="ctrl-btn" data-val="mono">Polaris Mono</button>
+      <button class="ctrl-btn" data-val="warm">Warm Sand</button>
+    </div>
+
+    <div class="ctrl-group" id="ctrl-spring" title="Spring Physics Curve">
+      <button class="ctrl-btn active" data-val="silky">Silky</button>
+      <button class="ctrl-btn" data-val="snappy">Snappy</button>
+      <button class="ctrl-btn" data-val="bouncy">Bouncy</button>
+    </div>
+
+    <div class="ctrl-group" id="ctrl-wp" title="Desktop Wallpaper">
+      <button class="ctrl-btn active" data-val="polaris">Polaris</button>
+      <button class="ctrl-btn" data-val="clouds">Clouds</button>
+      <button class="ctrl-btn" data-val="void">Void</button>
+    </div>
+
+    <div class="ctrl-group" id="ctrl-time" title="Clock Mode">
+      <button class="ctrl-btn active" data-val="11:36">11:36</button>
+      <button class="ctrl-btn" data-val="22:19">22:19</button>
+      <button class="ctrl-btn" data-val="live">Live</button>
+    </div>
+
+    <div class="ctrl-group" id="ctrl-motion" title="Reduced Motion / stillTime">
+      <button class="ctrl-btn active" data-val="on">Motion: On</button>
+      <button class="ctrl-btn" data-val="still">stillTime</button>
+    </div>
+  </div>
+</header>

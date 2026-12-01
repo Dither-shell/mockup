@@ -1,0 +1,261 @@
+/* ============================================================
+   VARIANT 01: TRANSPARENT REST + DECOUPLED CENTER NOTCH
+   ============================================================ */
+.topbar-v1 {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  height: 38px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(6, 7, 11, 0.56) 0%, rgba(6, 7, 11, 0.06) 100%);
+}
+
+.v1-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 11.5px;
+  color: rgba(240, 243, 250, 0.9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.v1-side.faded {
+  opacity: 0.34;
+}
+
+.v1-tick {
+  width: 1px;
+  height: 11px;
+  background: rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+
+.v1-tray-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: rgba(240, 243, 250, 0.88);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.v1-tray-btn:hover,
+.v1-tray-btn.active {
+  background: rgba(10, 11, 16, 0.62);
+  color: #ffffff;
+}
+
+/* ============================================================
+   VARIANT 02: POLARIS BORDERLESS DARK ISLANDS
+   ============================================================ */
+.topbar-v2 {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  padding: 8px 12px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v2-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  transition: opacity 220ms ease;
+}
+
+.v2-side.faded {
+  opacity: 0.34;
+}
+
+.island {
+  position: relative;
+  height: 36px;
+  border-radius: var(--island-radius);
+  background: var(--shell-bg);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 7px;
+  color: #e4e8f4;
+  font-size: 11.5px;
+  overflow: hidden;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 140ms ease;
+}
+
+.island.sidebar-trigger {
+  cursor: pointer;
+}
+
+.island.sidebar-trigger:hover,
+.island.sidebar-trigger.active {
+  background: #14151e;
+}
+
+.island-dither-tint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--dither-accent) 0%, transparent 90%);
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.island > *:not(.island-dither-tint) {
+  position: relative;
+  z-index: 2;
+}
+
+.island.square {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* Workspace Dots */
+.ws-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: #2b2e3c;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1), background 140ms ease;
+}
+
+.ws-dot:hover { background: #5a6078; }
+.ws-dot.active { width: 15px; background: var(--dither-accent); }
+
+/* Borderless 10-Lobe Scallop Dial (SVG FillPattern) */
+.scallop-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+  transition: transform 120ms ease;
+}
+
+.scallop-btn:hover { transform: scale(1.06); }
+.scallop-btn:active { transform: scale(0.95); }
+
+/* Crimson Dithered Recording Chip with Live 5-Bar Pixel VU */
+.rec-pill {
+  position: relative;
+  height: 26px;
+  border: none;
+  border-radius: 7px;
+  background: #210b0f;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffdedd;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 140ms ease;
+}
+
+.rec-pill.paused {
+  background: #14151d;
+  color: #8f96aa;
+}
+
+.rec-dither-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(224, 68, 78, 0.55) 0%, rgba(224, 68, 78, 0.14) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.rec-pill.paused .rec-dither-bg { opacity: 0; }
+.rec-pill > *:not(.rec-dither-bg) { position: relative; z-index: 2; }
+
+.vu-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 11px;
+}
+
+.vu-col {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1.5px;
+}
+
+.vu-cell {
+  width: 2px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.vu-cell.lit { background: #ff9aa1; }
+.vu-cell.peak { background: #ffffff; }
+
+/* DitherFx hosts: canvas under content */
+.v1-tray-btn, .spring-action-btn, .media-btn, .sb-slider-ico, .pp-opt, .season-chip { position: relative; overflow: hidden; }
+:is(.v1-tray-btn, .spring-action-btn, .media-btn, .sb-slider-ico, .sb-icon-btn) > :not(.dither-fx) { position: relative; z-index: 1; }
+.island > canvas.dither-fx { position: absolute; z-index: 1; }
+
+/* Top-left Arctic logo — transparent, no card */
+.brand-logo {
+  display: block;
+  flex-shrink: 0;
+  image-rendering: auto;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.brand-launcher-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 7px 3px 3px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  transition: background 160ms ease;
+}
+.brand-launcher-btn:hover { background: rgba(255, 255, 255, 0.06); }
+.brand-launcher-btn:hover .brand-logo { transform: scale(1.06); }
+.brand-launcher-btn.active { background: rgba(var(--dither-accent-rgb), 0.14); }
+.brand-launcher-btn > :not(.dither-fx) { position: relative; z-index: 1; }
+.brand-active-ico {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: none;
+  flex-shrink: 0;
+}
+.brand-active-ico.show { display: block; }
