@@ -277,113 +277,126 @@
   font-weight: 700;
 }
 
-/* Chronograph Telemetry Dial Card */
-.wd-dial-sq {
+/* Telemetry Card (structured digital readout + dithered level meters) */
+.wd-tele-sq {
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.wd-dial-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.wd-dial-hands {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.wd-dhand {
-  position: absolute;
-  left: 50%;
-  bottom: 50%;
-  transform-origin: center bottom;
-  border-radius: 999px;
-}
-.wd-dhand.hour {
-  width: 2.8px;
-  height: 36px;
-  margin-left: -1.4px;
-  background: rgba(238, 241, 248, 0.9);
-}
-.wd-dhand.min {
-  width: 2px;
-  height: 52px;
-  margin-left: -1px;
-  background: var(--dither-accent);
-}
-.wd-dhand.sec {
-  width: 1.2px;
-  height: 58px;
-  margin-left: -0.6px;
-  background: #e06c75;
-  opacity: 0.92;
-}
-.wd-dhand-cap {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 999px;
-  background: var(--dither-accent);
-  box-shadow: 0 0 0 2px #08080b;
-}
-
-.wd-dial-center-readout {
-  position: absolute;
-  top: 32px;
-  left: 50%;
-  transform: translateX(-50%);
+  padding: 13px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  line-height: 1.05;
-  pointer-events: none;
+  justify-content: space-between;
+  gap: 9px;
+  transition: background 180ms ease;
 }
-.wd-dial-lbl {
+.wd-tele-sq:hover { background: rgba(16, 16, 22, 0.95); }
+.wd-tele-sq:active { background: rgba(21, 22, 31, 0.95); }
+.wd-tele-sq > :not(.dither-fx) { position: relative; z-index: 1; }
+
+.wd-tele-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wd-tele-tag {
   font-family: 'JetBrains Mono', monospace;
   font-size: 7.5px;
-  letter-spacing: 0.12em;
-  color: #7d849b;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: #6f768c;
 }
-.wd-dial-pct {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
-  font-weight: 700;
-  color: #eef1f8;
+.wd-tele-live {
+  width: 5px;
+  height: 5px;
+  background: var(--dither-accent);
+  animation: wd-tele-blink 1.6s steps(1, end) infinite;
 }
+@keyframes wd-tele-blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.2; } }
 
-.wd-subdial {
-  position: absolute;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
+.wd-tele-hero {
   display: flex;
   flex-direction: column;
+  gap: 3px;
+}
+.wd-tele-mode {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--dither-accent);
+}
+.wd-tele-val.dither-clock {
+  height: 30px;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  line-height: 1.05;
+  justify-content: flex-start;
 }
-.wd-subdial.left  { left: 25px;  top: 50%; transform: translateY(-50%); }
-.wd-subdial.right { right: 25px; top: 50%; transform: translateY(-50%); }
-.wd-subdial.bot   { left: 50%;   bottom: 24px; transform: translateX(-50%); }
-.wd-subdial b {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 8.5px;
-  font-weight: 700;
-  color: #e4e8f6;
+
+.wd-tele-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
 }
-.wd-subdial span {
+.wd-meter {
+  display: grid;
+  grid-template-columns: 26px 1fr 25px;
+  align-items: center;
+  gap: 6px;
+}
+.wd-meter-k {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 6.5px;
+  font-size: 7px;
+  letter-spacing: 0.1em;
   color: #7b8299;
+}
+.wd-meter-t {
+  position: relative;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+.wd-meter-bg,
+.wd-meter-f {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+}
+.wd-meter-bg {
+  right: 0;
+  background: rgba(255, 255, 255, 0.5);
+}
+.wd-meter-f {
+  width: 0;
+  background: var(--dither-accent);
+  transition: width 460ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.wd-meter-f[data-fill='temp'] { background: #e09a78; }
+.wd-meter-v {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7.5px;
+  font-weight: 500;
+  color: #c9cfe2;
+  text-align: right;
+}
+
+.wd-tele-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.16em;
+  color: #6f768c;
+}
+.wd-tele-foot b {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d7dcec;
 }
 
 @media (max-width: 980px) {

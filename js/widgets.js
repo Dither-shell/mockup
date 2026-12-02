@@ -6,40 +6,35 @@
 
 const WD_DIAL_MODES = ['cpu', 'gpu', 'power'];
 
-function buildChronographSvg() {
-  const ticks = [];
-  for (let i = 0; i < 60; i++) {
-    const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
-    const isMaj = i % 5 === 0;
-    const rOut = 77;
-    const rIn = isMaj ? 70 : 73.5;
-    const x1 = (85 + rIn * Math.cos(a)).toFixed(1);
-    const y1 = (85 + rIn * Math.sin(a)).toFixed(1);
-    const x2 = (85 + rOut * Math.cos(a)).toFixed(1);
-    const y2 = (85 + rOut * Math.sin(a)).toFixed(1);
-    ticks.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-opacity="${isMaj ? 0.55 : 0.22}" stroke-width="${isMaj ? 1.4 : 0.9}" />`);
-  }
-  const rSub = 16;
-  const circ = (2 * Math.PI * rSub).toFixed(2);
+/** One telemetry meter row: label · dithered track · value */
+function buildMeterRow(key, label) {
   return `
-    <svg class="wd-dial-svg" viewBox="0 0 170 170" aria-hidden="true">
-      <g>${ticks.join('')}</g>
-      <!-- Subtle dotted orbital track -->
-      <circle cx="85" cy="85" r="64" fill="none" stroke="currentColor" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="1.5 3.5" />
-      <!-- Left Subdial: RAM -->
-      <circle cx="42" cy="85" r="${rSub}" fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.08)" stroke-width="2" />
-      <circle cx="42" cy="85" r="${rSub}" fill="none" stroke="var(--dither-accent)" stroke-width="2.2" stroke-linecap="round"
-        stroke-dasharray="${circ}" stroke-dashoffset="${circ}" transform="rotate(-90 42 85)" data-sub-arc="ram" />
-      <!-- Right Subdial: DISK -->
-      <circle cx="128" cy="85" r="${rSub}" fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.08)" stroke-width="2" />
-      <circle cx="128" cy="85" r="${rSub}" fill="none" stroke="var(--dither-accent)" stroke-opacity="0.82" stroke-width="2.2" stroke-linecap="round"
-        stroke-dasharray="${circ}" stroke-dashoffset="${circ}" transform="rotate(-90 128 85)" data-sub-arc="disk" />
-      <!-- Bottom Subdial: TEMP -->
-      <circle cx="85" cy="129" r="${rSub}" fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.08)" stroke-width="2" />
-      <circle cx="85" cy="129" r="${rSub}" fill="none" stroke="#e09a78" stroke-opacity="0.85" stroke-width="2.2" stroke-linecap="round"
-        stroke-dasharray="${circ}" stroke-dashoffset="${circ}" transform="rotate(-90 85 129)" data-sub-arc="temp" />
-    </svg>
-  `;
+      <div class="wd-meter">
+        <span class="wd-meter-k">${label}</span>
+        <span class="wd-meter-t"><i class="wd-meter-bg"></i><i class="wd-meter-f" data-fill="${key}"></i></span>
+        <span class="wd-meter-v" data-val="${key}">--</span>
+      </div>`;
+}
+
+/** Structured telemetry card: mono header, digital hero readout, dithered level meters. */
+function buildTelemetryCard() {
+  return `
+      <div class="wd-sq-card wd-tele-sq fx" data-wd-dial title="Click to cycle primary metric (CPU / GPU / Power)">
+        <div class="wd-tele-head">
+          <span class="wd-tele-tag">TELEMETRY</span>
+          <span class="wd-tele-live" aria-hidden="true"></span>
+        </div>
+        <div class="wd-tele-hero">
+          <span class="wd-tele-mode" data-dial-lbl>CPU</span>
+          <div class="dither-clock wd-tele-val" data-dial-val></div>
+        </div>
+        <div class="wd-tele-rows">
+          ${buildMeterRow('ram', 'RAM')}
+          ${buildMeterRow('disk', 'DISK')}
+          ${buildMeterRow('temp', 'TEMP')}
+        </div>
+        <div class="wd-tele-foot"><span>PROFILE</span><b data-tele-profile>balanced</b></div>
+      </div>`;
 }
 
 function buildCompactMonthCells() {
@@ -102,7 +97,7 @@ function buildWidgetsMarkup(stageKey) {
       </div>
     </div>
 
-    <!-- Top-Right Twin Complication Cards (Calendar + Telemetry Chronograph) -->
+    <!-- Top-Right Twin Complication Cards (Calendar + Telemetry Readout) -->
     <div class="wd-right-pair">
       <div class="wd-sq-card wd-cal-sq">
         <div class="wd-cal-top">
@@ -115,31 +110,7 @@ function buildWidgetsMarkup(stageKey) {
         </div>
       </div>
 
-      <div class="wd-sq-card wd-dial-sq fx" data-wd-dial title="Click to cycle primary metric (CPU / GPU / Power)">
-        ${buildChronographSvg()}
-        <div class="wd-dial-center-readout">
-          <span class="wd-dial-lbl" data-dial-lbl>CPU</span>
-          <span class="wd-dial-pct" data-dial-val>24%</span>
-        </div>
-        <div class="wd-subdial left">
-          <b data-sub-val="ram">55%</b>
-          <span>RAM</span>
-        </div>
-        <div class="wd-subdial right">
-          <b data-sub-val="disk">87%</b>
-          <span>DISK</span>
-        </div>
-        <div class="wd-subdial bot">
-          <b data-sub-val="temp">48°</b>
-          <span>TEMP</span>
-        </div>
-        <div class="wd-dial-hands" aria-hidden="true">
-          <span class="wd-dhand hour" data-hand="h"></span>
-          <span class="wd-dhand min" data-hand="m"></span>
-          <span class="wd-dhand sec" data-hand="s"></span>
-          <span class="wd-dhand-cap"></span>
-        </div>
-      </div>
+      ${buildTelemetryCard()}
     </div>
   `;
 }
@@ -195,6 +166,42 @@ function tickWidgetSpines(nowSec) {
   renderVerticalDitherSpine(nowSec);
 }
 
+/** Update the telemetry card: hero primary metric + RAM / DISK / TEMP dithered meters. */
+function syncTelemetryCard() {
+  const w = state.widgets;
+  const pwrPctMap = { quiet: 42, balanced: 78, perf: 100 };
+  const info = {
+    cpu:   { lbl: 'CPU', val: w.cpu },
+    gpu:   { lbl: 'GPU', val: w.gpu },
+    power: { lbl: 'PWR', val: pwrPctMap[state.sb.powerProfile] ?? 78 }
+  }[w.dialMode || 'cpu'] || { lbl: 'CPU', val: w.cpu };
+
+  document.querySelectorAll('[data-dial-lbl]').forEach(el => { el.textContent = info.lbl; });
+  document.querySelectorAll('[data-dial-val]').forEach(el => {
+    renderHtmlDitherClock(el, `${info.val}%`, { scale: 1.0, heightPx: 30 });
+  });
+
+  const tempVal = 40 + Math.round(w.cpu * 0.35);
+  const rows = {
+    ram:  { pct: w.ram / 100,  txt: `${w.ram}%` },
+    disk: { pct: w.disk / 100, txt: `${w.disk}%` },
+    temp: { pct: (tempVal - 25) / 65, txt: `${tempVal}°` }
+  };
+
+  const meterCell = Math.max(1, Math.min(2, state.cell));
+  document.querySelectorAll('.wd-meter-bg').forEach(el => applyTile(el, ditherMask(0.16, state.matrix), meterCell));
+  Object.keys(rows).forEach(key => {
+    const r = rows[key];
+    document.querySelectorAll(`.wd-meter-v[data-val="${key}"]`).forEach(el => { el.textContent = r.txt; });
+    document.querySelectorAll(`.wd-meter-f[data-fill="${key}"]`).forEach(el => {
+      el.style.width = `${Math.round(clamp01(r.pct) * 1000) / 10}%`;
+      applyTile(el, ditherMask(0.88, state.matrix), meterCell);
+    });
+  });
+
+  document.querySelectorAll('[data-tele-profile]').forEach(el => { el.textContent = state.sb.powerProfile; });
+}
+
 function syncWidgets() {
   const mode = state.widgets.mode;
   document.querySelectorAll('.desktop-widgets').forEach(w => {
@@ -210,10 +217,6 @@ function syncWidgets() {
   const track = TRACKS[state.trackIdx];
   const timeStr = typeof getTimeString === 'function' ? getTimeString() : '11:36';
   const [hh, mm] = timeStr.split(':');
-  const secVal = state.timeMode === 'live' ? new Date().getSeconds() : 28;
-  const hDeg = ((Number(hh) % 12) + Number(mm) / 60) * 30;
-  const mDeg = (Number(mm) + secVal / 60) * 6;
-  const sDeg = secVal * 6;
 
   // Monumental Stacked DitherNumber Clock
   document.querySelectorAll('[data-wd-hh]').forEach(el => renderHtmlDitherClock(el, hh, { scale: 1.45, heightPx: 62 }));
@@ -225,38 +228,8 @@ function syncWidgets() {
     g.innerHTML = wds + buildCompactMonthCells();
   });
 
-  // Chronograph Hands + Orbital Subdials
-  document.querySelectorAll('[data-hand="h"]').forEach(el => { el.style.transform = `rotate(${hDeg.toFixed(1)}deg)`; });
-  document.querySelectorAll('[data-hand="m"]').forEach(el => { el.style.transform = `rotate(${mDeg.toFixed(1)}deg)`; });
-  document.querySelectorAll('[data-hand="s"]').forEach(el => { el.style.transform = `rotate(${sDeg.toFixed(1)}deg)`; });
-
-  const dialMode = state.widgets.dialMode || 'cpu';
-  const pwrPctMap = { quiet: 42, balanced: 78, perf: 100 };
-  const dialMap = {
-    cpu:   { lbl: 'CPU', val: `${state.widgets.cpu}%` },
-    gpu:   { lbl: 'GPU', val: `${state.widgets.gpu}%` },
-    power: { lbl: 'PWR', val: `${pwrPctMap[state.sb.powerProfile]}%` }
-  };
-  const dInfo = dialMap[dialMode] || dialMap.cpu;
-  document.querySelectorAll('[data-dial-lbl]').forEach(el => { el.textContent = dInfo.lbl; });
-  document.querySelectorAll('[data-dial-val]').forEach(el => { el.textContent = dInfo.val; });
-
-  const ramPct = state.widgets.ram;
-  const diskPct = state.widgets.disk;
-  const tempVal = 40 + Math.round(state.widgets.cpu * 0.35);
-  const circ = 2 * Math.PI * 16;
-  const setArc = (key, pct) => {
-    const off = (circ * (1 - clamp01(pct / 100))).toFixed(2);
-    document.querySelectorAll(`[data-sub-arc="${key}"]`).forEach(el => {
-      el.setAttribute('stroke-dashoffset', off);
-    });
-  };
-  setArc('ram', ramPct);
-  setArc('disk', diskPct);
-  setArc('temp', ((tempVal - 25) / 65) * 100);
-  document.querySelectorAll('[data-sub-val="ram"]').forEach(el => { el.textContent = `${ramPct}%`; });
-  document.querySelectorAll('[data-sub-val="disk"]').forEach(el => { el.textContent = `${diskPct}%`; });
-  document.querySelectorAll('[data-sub-val="temp"]').forEach(el => { el.textContent = `${tempVal}°`; });
+  // Telemetry Card: hero readout + dithered level meters
+  syncTelemetryCard();
 
   // Media Dither Progress Bar
   document.querySelectorAll('[data-wd-media-prog]').forEach(el => {
@@ -266,3 +239,15 @@ function syncWidgets() {
 
   renderVerticalDitherSpine(performance.now() * 0.001);
 }
+
+// Gentle metric drift so the telemetry card stays alive
+setInterval(() => {
+  if (state.widgets.mode === 'off' || state.reducedMotion) return;
+  const w = state.widgets;
+  const step = (v, amp, lo, hi) => Math.round(Math.min(hi, Math.max(lo, v + (Math.random() - 0.5) * amp)));
+  w.cpu = step(w.cpu, 16, 5, 97);
+  w.gpu = step(w.gpu, 11, 4, 93);
+  w.ram = step(w.ram, 5, 38, 94);
+  w.disk = step(w.disk, 1.4, 74, 96);
+  syncTelemetryCard();
+}, 1900);
