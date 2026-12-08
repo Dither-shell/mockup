@@ -326,6 +326,7 @@ function syncStageLaunchers(stageKey) {
   renderLauncher(`c-${stageKey}`, stageKey);
   renderLauncher(`b-${stageKey}`, stageKey);
   renderBottomDock(stageKey);
+  renderWsBar(stageKey);
   syncTopbarActiveApp(stageKey);
 }
 

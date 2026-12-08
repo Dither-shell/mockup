@@ -30,7 +30,7 @@
   </div>
 
   <div class="monitor-frame">
-    <div class="desktop-stage" id="stage-v2">
+    <div class="desktop-stage has-ws-bar" id="stage-v2">
       <div class="wp-layer wp-polaris"></div>
       <div class="wp-layer wp-clouds"></div>
       <div class="wp-layer wp-void"></div>
@@ -39,6 +39,12 @@
       <div class="desktop-widgets" id="widgets-v2"></div>
 
       <div class="stage-scrim" id="scrim-v2"></div>
+
+      <!-- Fixed Left-Edge Workspace Bar (v2) -->
+      <nav class="ws-bar" id="ws-bar-v2" aria-label="Workspaces">
+        <div class="ws-bar-list" id="ws-bar-list-v2" role="tablist" aria-label="Workspaces"></div>
+        <div class="ws-bar-pins" id="ws-bar-pins-v2" aria-label="Pinned apps"></div>
+      </nav>
 
       <!-- Floating Borderless Islands -->
       <header class="topbar-v2">
@@ -52,7 +58,7 @@
             </svg>
           </button>
 
-          <div class="island" style="gap: 5px; padding: 0 11px;">
+          <div class="island" id="ws-dots-v2" style="gap: 5px; padding: 0 11px;">
             <span class="island-dither-tint dither-mask-subtle"></span>
             <button class="ws-dot" data-ws="1" aria-label="Workspace 1"></button>
             <button class="ws-dot" data-ws="2" aria-label="Workspace 2"></button>

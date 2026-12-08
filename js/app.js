@@ -118,6 +118,7 @@ function syncUI() {
     b.classList.toggle('active', b.dataset.val === state.launcher.variant);
   });
   syncSidebar();
+  syncWsBar();
   syncWidgets();
   syncShaders();
 
@@ -593,12 +594,12 @@ function mountApp() {
   });
 
   // Variant 02 Topbar Island Interactions
-  document.querySelectorAll('.ws-dot').forEach(dot => {
-    dot.addEventListener('click', () => {
-      state.workspace = Number(dot.dataset.ws);
-      syncUI();
-    });
+  document.getElementById('ws-dots-v2')?.addEventListener('click', e => {
+    const dot = e.target.closest('.ws-dot');
+    if (dot) wsSwitch('v2', Number(dot.dataset.ws));
   });
+  wireWsBar('v1');
+  wireWsBar('v2');
   document.getElementById('scallop-vol').addEventListener('click', () => {
     const steps = [0.25, 0.50, 0.72, 0.95];
     const idx = (steps.findIndex(v => Math.abs(v - state.volLevel) < 0.08) + 1) % steps.length;
