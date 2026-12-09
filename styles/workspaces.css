@@ -1,0 +1,159 @@
+/* ============================================================
+   FIXED LEFT-EDGE WORKSPACE BAR
+   Slim --shell-bg rail running the full height of the left bezel.
+   Workspaces in a track at the top, pinned apps centred. Zero outlines.
+   ============================================================ */
+.ws-bar {
+  --ws-bar-w: 32px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 30;
+  width: var(--ws-bar-w);
+  padding: 10px 0;
+  background: var(--shell-bg);
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+}
+
+/* ---- Workspace track (top) ---- */
+.ws-bar-list {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: #0f0f14;
+}
+
+.ws-bar-ws {
+  position: relative;
+  width: 20px;
+  height: 24px;
+  border: none;
+  padding: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: background 140ms ease;
+}
+.ws-bar-ws:hover { background: #17171f; }
+.ws-bar-ws > * { position: relative; z-index: 1; }
+
+.ws-bar-fill {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0 !important;
+  background: var(--dither-accent);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.ws-bar-ws.active { background: #1a1c2b; }
+.ws-bar-ws.active .ws-bar-fill { opacity: 0.26; }
+
+.ws-bar-num { font-size: 11px; line-height: 1; }
+.ws-bar-ws:not(.active) .ws-bar-num { opacity: 0.5; }
+.ws-bar-ws.empty:not(.active) .ws-bar-num { opacity: 0.25; }
+
+/* one dot per open window (max 3); empty workspaces keep the row height */
+.ws-bar-wins { display: flex; gap: 1.5px; height: 2px; }
+.ws-bar-wins i { width: 2px; height: 2px; border-radius: 1px; background: #5d6377; }
+.ws-bar-ws.active .ws-bar-wins i { background: var(--dither-accent); }
+
+/* bezel indicator for the active workspace, drawn on the screen edge */
+.ws-bar-mark { display: none; }
+.ws-bar-edge {
+  position: absolute;
+  left: 0;
+  width: 2px;
+  height: 14px;
+  border-radius: 0 2px 2px 0;
+  background: var(--dither-accent);
+  transform: translateY(-50%);
+  transition: top 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* ---- Pinned apps (vertically centred) ---- */
+.ws-bar-pins {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.ws-bar-app {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: none;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 140ms ease;
+}
+.ws-bar-app:hover { background: #13131a; }
+.ws-bar-app img {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ws-bar-app:hover img { transform: scale(1.12); }
+.ws-bar-run {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 2px;
+  height: 0;
+  border-radius: 0 2px 2px 0;
+  background: #8a91a8;
+  transform: translateY(-50%);
+  transition: height 200ms ease;
+}
+.ws-bar-app.is-running .ws-bar-run { height: 3px; }
+.ws-bar-app.is-active .ws-bar-run { height: 8px; background: var(--dither-accent); }
+
+/* ---- Hover label ---- */
+.ws-bar-tip {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 0;
+  transform: translate(-4px, -50%);
+  white-space: nowrap;
+  background: #0a0a0f;
+  color: #e6eaf4;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ws-bar-tip.show { opacity: 1; transform: translate(0, -50%); }
+
+/* ---- Make room for the bar: everything else starts right of it ---- */
+.has-ws-bar .topbar-v1,
+.has-ws-bar .topbar-v2 { margin-left: 32px; width: calc(100% - 32px); }
+.has-ws-bar .desktop-widgets { left: 40px; }
+.has-ws-bar .stage-toast { left: 46px; }

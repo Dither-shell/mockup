@@ -29,6 +29,15 @@ const BT_DEVICES = [
   { name: 'WH-1000XM5', bat: '74%' }
 ];
 
+// Left-edge workspace bar: each workspace lists its open windows (Pixora app ids)
+const WORKSPACES = [
+  { id: 1, name: 'term',  apps: ['ghostty', 'btop'] },
+  { id: 2, name: 'web',   apps: ['zen'] },
+  { id: 3, name: 'code',  apps: ['zed', 'ghostty', 'nvim'] },
+  { id: 4, name: 'chat',  apps: ['discord'] },
+  { id: 5, name: 'media', apps: [] }
+];
+
 const SPRING_PRESETS = {
   silky:  { openW: { k: 240, d: 28, m: 1 }, openH: { k: 195, d: 26, m: 1 }, closeW: { k: 310, d: 34, m: 1 }, closeH: { k: 290, d: 33, m: 1 } },
   snappy: { openW: { k: 420, d: 35, m: 1 }, openH: { k: 360, d: 33, m: 1 }, closeW: { k: 460, d: 40, m: 1 }, closeH: { k: 440, d: 39, m: 1 } },
